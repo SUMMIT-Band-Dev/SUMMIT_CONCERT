@@ -127,7 +127,7 @@ WHERE s.id = ranked.id;
 - AC-01 `apps/api/prisma/migrations/20261128120000_add_setlist_song_order/migration.sql`이 있고, 머리 주석에 `[배경]`·`[배포 순서]`·`[원자성]`·`[lock_timeout]`·`[백필]`이 있으며, `BEGIN`·`COMMIT`이 없다
 - AC-02 마이그레이션의 실행 문장이 "마이그레이션 SQL" 절의 세 문장(`SET LOCAL lock_timeout = '5s'` → `ADD COLUMN "songOrder" SMALLINT` → `ROW_NUMBER() OVER (PARTITION BY "teamId" ORDER BY id)` 백필)뿐이고 그 순서이며, `DEFAULT`·`NOT NULL`·`UNIQUE`·`DROP`이 없다
 - AC-03 `apps/api/prisma/rollback/20261128120000_add_setlist_song_order.rollback.sql`이 있고 "롤백 문서" 절의 0)~3)과 경고를 담으며, 주석이 아닌 SQL 문장이 없다
-- AC-04 `schema.prisma`의 `model Setlist`에 `songOrder Int? @db.SmallInt`가 있고, 그 밖의 모델·필드는 바뀌지 않았으며, `apps/api`에서 더미 `DATABASE_URL`로 `npx prisma validate`와 `npx prisma generate`가 성공한다
+- AC-04 `schema.prisma`의 `model Setlist`에 `songOrder Int? @db.SmallInt`가 있고, `schema.prisma`의 그 밖의 모델·필드는 바뀌지 않았다 (스키마 유효성은 CI의 `prisma generate` 단계가 확인한다 — AC-14)
 - AC-05 `SongsService.findAllByTeam`이 `songOrder` 오름차순(NULL은 뒤) → `id` 오름차순으로 조회하고, 이를 확인하는 단위 테스트가 있다
 - AC-06 `SongsService.create`가 팀 행 잠금 뒤 같은 팀의 `songOrder` 최댓값 + 1(없으면 1)을 저장하고, 상한 초과 시 409이며, 각각 단위 테스트가 있다
 - AC-07 `DELETE /songs/:id`가 `SongsController.remove`로 연결되고, 서비스는 팀 행을 잠근 뒤 삭제하고 남은 곡의 `songOrder`를 1..N으로 다시 매겨 그 팀의 남은 곡 전체를 반환한다. 없는 곡은 404다. 단위 테스트가 잠금 → 삭제 → 재번호 호출 순서와 404를 확인한다
