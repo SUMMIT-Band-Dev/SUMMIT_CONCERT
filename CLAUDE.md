@@ -26,13 +26,14 @@
 
 | 단계   | 작업                                                       | 상태                                                                                   | 상세 문서                                       |
 | ------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------- |
+| work06 | 팀 세팅(큐시트 엑셀 일괄 반영) + 곡 관리 보강 (어드민)    | **진행 중 (2026-11-28 착수)** — 단위 명세 T1~T5 직렬 진행 · PRD: `docs/specs/prd-team-setup.md` | `.claude/rules/work-06-team-setup.md`           |
 | work05 | 공연 콘텐츠 관리 확장 + 유튜브 연결 관리 단순화 (어드민)  | **진행 중 (2026-10-15 착수)** — T1~T6 완료·배포(2026-10-27), T7(유튜브 DB 객체 제거) 잔여 · PRD: `docs/specs/prd-construction.md` · 구현 명세: `docs/specs/work05-implementation.md` | `.claude/rules/work-05-construction.md`         |
 | work01 | 리팩토링 (웹 성능 지표 개선)                               | 우선순위 1~4 완료, 5~7(정리 작업 · `@vercel/analytics` · 라우트 리네이밍) 잔여         | `.claude/rules/history/work-01-refactoring.md`  |
 | work04 | 어드민 페이지 기능 수정                                    | 종료 — 범위를 work05로 이관                                                            | `.claude/rules/history/work-04-admin.md`        |
 | work03 | 데이터 업데이트 + 어드민 페이지                            | 종료 — B(어드민)는 work02와 함께 구축 완료, A(데이터 업데이트)는 폐기                 | `.claude/rules/history/work-03-update.md`       |
 | work02 | Nest.js 백엔드 (로그인 + 팀/곡 CRUD 어드민)                | 종료 — 배포 완료. 이전 어드민 PRD: `docs/specs/prd-admin.md`                         | `.claude/rules/history/work-02-nest.js.md`      |
 
-**이력 요약**: 2026-09-19에 Setlist/Line Up 스키마를 FK 구조로 정규화하고 RLS를 활성화한 뒤(`REFACTOR_NOTES.md` §8) work02(백엔드)를 착수해 배포까지 완료함. 이후 어드민 기능 수정을 work04로 신설했으나, 2026-10-15 공연 콘텐츠 전체 관리 + 유튜브 관리 단순화로 범위를 넓혀 work05로 새로 시작함. 2026-10-27 work05 T1~T6을 main에 배포하고 Lightsail API를 재배포함(배포 절차: `apps/api/deploy/README.md`).
+**이력 요약**: 2026-09-19에 Setlist/Line Up 스키마를 FK 구조로 정규화하고 RLS를 활성화한 뒤(`REFACTOR_NOTES.md` §8) work02(백엔드)를 착수해 배포까지 완료함. 이후 어드민 기능 수정을 work04로 신설했으나, 2026-10-15 공연 콘텐츠 전체 관리 + 유튜브 관리 단순화로 범위를 넓혀 work05로 새로 시작함. 2026-10-27 work05 T1~T6을 main에 배포하고 Lightsail API를 재배포함(배포 절차: `apps/api/deploy/README.md`). 2026-11-28 학기마다 팀·곡을 한 건씩 넣는 부담을 줄이려고 큐시트 엑셀 일괄 반영(팀 세팅)과 곡 삭제·순서 변경을 work06으로 시작함.
 
 다음 두 문서는 작업 종류와 무관하게 항상 적용되는 공통 규칙이므로 항상 로드합니다:
 
@@ -204,6 +205,7 @@ apps/
 | 저장소의 `dist/` 폴더       | 빌드 산물이 커밋됨; 저장소 크기 비대화                  | 5        | 정리 작업               |
 | Supabase Free Tier 일시중지 | 비활성 기간 경과 시 데이터 접근 중단                    | 4        | 운영 위험 요소          |
 | 분석 기능 미설치            | Vercel Analytics가 설치되지 않음                        | 4        | H2 공연 시즌에 필요     |
+| 공개 사이트 팀·곡 순서      | `/setlist`·`/event-goods`·홈 캐러셀이 팀·곡을 `id` 순으로 정렬 — 어드민의 공연 순서·곡 순서가 반영되지 않음 | -        | work06 T3에서 수정 예정 |
 
 **Lighthouse 성능 기준선** (모바일, navigation, incognito, 2026-08-30):
 
@@ -252,6 +254,8 @@ apps/
 - **PERFORMANCE_LOG.md**: 성능 개선 작업 단위별 Before/After 지표와 원리 설명·개념 노트 누적 기록. 신규 측정은 `/perf-check`로만 진행 (자동 트리거 없음)
 - **.claude/rules/code-style.md**: 코드 스타일 규칙
 - **.claude/rules/git-rules.md**: Git 브랜치/커밋 규칙
+- **.claude/rules/work-06-team-setup.md**: work06 상세 범위 (진행 중)
+- **docs/specs/prd-team-setup.md**: work06 PRD (큐시트 형식 · 병합 규칙 · 단위 명세 T1~T5 목록)
 - **.claude/rules/work-05-construction.md**: work05 상세 범위 (진행 중 — T7 잔여)
 - **apps/api/deploy/README.md**: 관리자 API(Lightsail) 배포 절차. API는 Vercel처럼 자동 배포되지 않으므로 `apps/api` 변경이 머지되면 이 절차로 직접 반영한다
 - **docs/specs/prd-construction.md**: work05 PRD (공연 콘텐츠 관리 + 유튜브 연결 관리 개편)
