@@ -5,11 +5,12 @@ import { motion } from "framer-motion";
 import { memo } from "react";
 import FadeInUp from "@/components/common/fade-in-up";
 import { DummyPosterArtwork } from "@/components/ui/artwork-placeholders";
-import type { DayType, SetlistCard } from "@/types/setlist";
+import type { DayType, SetlistCard, TrackItem } from "@/types/setlist";
 
 type SetlistLineupSectionsProps = {
   cards: SetlistCard[]; // SetlistCard 배열
   selectedDay: DayType; // 1 또는 2
+  trackItemsByTeamId: Record<number, TrackItem[]>; // 이미지가 없는 팀의 대체 카드가 곡 목록을 보여 줄 때 쓴다
   onSelectCard: (card: SetlistCard) => void; // 카드를 인자로 받는 함수
 };
 
@@ -51,6 +52,7 @@ type LineupCardProps = {
   index: number; // 카드 순번 (#01, #02 ... 표시용)
   selectedDay: DayType; // Day 뱃지에 표시할 일차
   variant: CardVariant; // 모바일/데스크톱 스타일 선택
+  tracks: TrackItem[]; // 이 팀의 곡 (대체 카드에 표시)
   onSelect: (card: SetlistCard) => void; // 클릭 시 부모로 전달할 함수
 };
 
@@ -61,6 +63,7 @@ function LineupCard({
   index,
   selectedDay,
   variant,
+  tracks,
   onSelect,
 }: LineupCardProps) {
   const styles = cardVariantStyles[variant];
@@ -73,7 +76,7 @@ function LineupCard({
     >
       <div className={styles.frame}>
         {card.isPosterDummy ? (
-          <DummyPosterArtwork />
+          <DummyPosterArtwork title={card.title} tracks={tracks} />
         ) : (
           <Image
             src={card.imageSrc}
@@ -105,6 +108,7 @@ function LineupCard({
 function SetlistLineupSectionsImpl({
   cards,
   selectedDay,
+  trackItemsByTeamId,
   onSelectCard,
 }: SetlistLineupSectionsProps) {
   return (
@@ -133,6 +137,7 @@ function SetlistLineupSectionsImpl({
             index={index}
             selectedDay={selectedDay}
             variant="mobile"
+            tracks={trackItemsByTeamId[card.id] ?? []}
             onSelect={onSelectCard}
           />
         ))}
@@ -147,7 +152,8 @@ function SetlistLineupSectionsImpl({
               index={index}
               selectedDay={selectedDay}
               variant="desktop"
-              onSelect={onSelectCard}
+              tracks={trackItemsByTeamId[card.id] ?? []}
+            onSelect={onSelectCard}
             />
           ))}
         </div>

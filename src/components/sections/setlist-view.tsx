@@ -65,8 +65,12 @@ export default function SetlistView({
       <SetlistLineupSections
         cards={cards}
         selectedDay={selectedDay}
+        trackItemsByTeamId={trackItemsByTeamId}
         onSelectCard={handleSelectCard}
       />
+      {cardsData.length === 0 ? (
+        <p className="mt-10 text-center text-[14px] text-white/70">아직 등록된 팀이 없습니다.</p>
+      ) : null}
 
       <SetlistDetailModal
         posterImageUrl={posterImageUrl}
