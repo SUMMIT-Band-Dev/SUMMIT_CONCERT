@@ -54,14 +54,14 @@ src/
 | --- | --- | --- |
 | 인증 | `POST /auth/login`, `GET /auth/me` | 로그인, 현재 관리자 조회 |
 | 헬스체크 | `GET /health`, `GET /health/db` | 서버 상태, DB 상태 |
-| 팀 | `GET·POST /teams`, `PATCH /teams/reorder`, `PATCH /teams/:id`, `PUT /teams/:id/card-image` | 조회, 등록, 순서 재정렬, 수정, 카드 이미지 |
+| 팀 | `GET·POST /teams`, `PATCH /teams/reorder`, `PATCH /teams/:id`, `PUT·DELETE /teams/:id/card-image` | 조회, 등록, 순서 재정렬, 수정, 카드 이미지 교체·삭제 |
 | 곡 | `GET·POST /teams/:teamId/songs`, `PATCH /teams/:teamId/songs/reorder`, `PATCH·DELETE /songs/:id` | 팀별 조회, 등록, 순서 재정렬, 수정, 삭제 |
 | 팀 세팅 | `POST /team-setup/preview`, `POST /team-setup/apply` | 일괄 반영 미리보기, 삭제 대상 대조 후 반영 |
 | 앨범 커버 | `GET /songs/:id/album-cover/candidates`, `PUT /songs/:id/album-cover` | iTunes 후보 검색, 선택 저장 |
 | 유튜브 | `PUT·DELETE /songs/:id/youtube-url`, `POST /youtube/auto-link` | 영상 연결·해제, 미연결 곡 자동 연결(YouTube 검색, 한 번에 10곡까지) |
-| 공연 | `GET·PUT /concert`, `PUT /concert/images/:slot` | 기본 정보, 메인 이미지 |
+| 공연 | `GET·PUT /concert`, `PUT·DELETE /concert/images/:slot`, `PUT·DELETE /concert/poster-video` | 기본 정보, 메인 이미지(포스터만), 메인 동영상(MP4·WebM, 10MB 이하) 교체·삭제 |
 | 공연장 | `GET·PUT /venue`, `POST /venue/geocode` | 공연장 정보, 주소 좌표 검색 |
-| 일차별 공연 | `GET /performance-days`, `PUT /performance-days/:dayKey`, `PUT /performance-days/:dayKey/timetable-image` | 일차 정보, 타임 테이블 이미지 |
+| 일차별 공연 | `GET /performance-days`, `PUT /performance-days/:dayKey`, `PUT·DELETE /performance-days/:dayKey/timetable-image` | 일차 정보, 타임 테이블 이미지 |
 | 티켓 | `GET·PUT /ticket`, `PUT /ticket/images/:side` | 설명, 앞뒤 이미지 |
 | 안내 섹션 | `GET·PUT /info-sections` | 요금 안내, 관람 유의사항 |
 
