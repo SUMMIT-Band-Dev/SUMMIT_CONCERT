@@ -74,7 +74,7 @@ export const getConcert = cache(async (): Promise<ConcertContent> => {
   const client = createContentClient(["concert"]);
   const { data, error } = await client
     .from("Concert")
-    .select("titleKo, titleEn, subtitle, startDate, endDate, showTime, posterImageUrl, titleImageUrl, subtitleImageUrl")
+    .select("titleKo, titleEn, subtitle, startDate, endDate, showTime, posterImageUrl, posterVideoUrl")
     .eq("id", 1)
     .single();
   if (error) throw new ConcertContentError(queryName);
@@ -87,8 +87,7 @@ export const getConcert = cache(async (): Promise<ConcertContent> => {
     endDate: readDate(row.endDate, queryName),
     showTime: readString(row.showTime, queryName),
     posterImageUrl: readOptionalString(row.posterImageUrl, queryName),
-    titleImageUrl: readOptionalString(row.titleImageUrl, queryName),
-    subtitleImageUrl: readOptionalString(row.subtitleImageUrl, queryName),
+    posterVideoUrl: readOptionalString(row.posterVideoUrl, queryName),
   };
 });
 
