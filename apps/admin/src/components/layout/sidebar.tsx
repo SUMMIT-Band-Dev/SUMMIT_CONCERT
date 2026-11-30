@@ -12,7 +12,6 @@ import {
   LogOut,
   MapPin,
   Music,
-  Ticket,
   TriangleAlert,
   Users,
   type LucideIcon,
@@ -31,7 +30,6 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   "/concert": Info,
   "/venue": MapPin,
   "/performance-days": CalendarDays,
-  "/ticket": Ticket,
   "/notice": TriangleAlert,
 };
 

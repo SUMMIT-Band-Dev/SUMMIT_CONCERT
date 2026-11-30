@@ -14,6 +14,10 @@ import {
   updateInfoSections,
   uploadConcertImage,
   uploadTimetableImage,
+  uploadPosterVideo,
+  deletePosterVideo,
+  deleteConcertImage,
+  deleteTimetableImage,
   uploadTicketImage,
   getVenue,
   updateVenue,
@@ -99,11 +103,11 @@ describe("공연 콘텐츠 API", () => {
     }
   });
   it("기존 서버의 허용 슬롯·분류와 일치한다", () => {
-    expect(CONCERT_IMAGE_SLOTS).toEqual(["poster", "title", "subtitle"]);
+    expect(CONCERT_IMAGE_SLOTS).toEqual(["poster"]);
     expect(TICKET_IMAGE_SIDES).toEqual(["front", "back"]);
     expect(INFO_CATEGORIES).toEqual(["ticket", "notice"]);
   });
-  it("업로드 3종은 file 필드 하나와 30초 타임아웃을 사용한다", async () => {
+  it("업로드 3종(포스터·시간표·티켓)은 file 필드 하나와 30초 타임아웃을 사용한다", async () => {
     const file = new File(["image"], "image.png", { type: "image/png" });
     const calls = [
       { run: () => uploadConcertImage("poster", file), path: "/concert/images/poster" },
@@ -123,8 +127,8 @@ describe("공연 콘텐츠 API", () => {
   it("업로드의 signal과 명시적 타임아웃을 보존한다", async () => {
     const signal = new AbortController().signal;
     const file = new File(["image"], "image.png");
-    await uploadConcertImage("title", file, { signal, timeoutMs: 5000 });
-    expect(apiRequest).toHaveBeenLastCalledWith("/concert/images/title", expect.objectContaining({ signal, timeoutMs: 5000 }));
+    await uploadConcertImage("poster", file, { signal, timeoutMs: 5000 });
+    expect(apiRequest).toHaveBeenLastCalledWith("/concert/images/poster", expect.objectContaining({ signal, timeoutMs: 5000 }));
     await uploadTimetableImage("day2", file, { signal, timeoutMs: 6000 });
     expect(apiRequest).toHaveBeenLastCalledWith(
       "/performance-days/day2/timetable-image",
@@ -132,6 +136,33 @@ describe("공연 콘텐츠 API", () => {
     );
     await uploadTicketImage("front", file, { signal, timeoutMs: 7000 });
     expect(apiRequest).toHaveBeenLastCalledWith("/ticket/images/front", expect.objectContaining({ signal, timeoutMs: 7000 }));
+  });
+  it("업로드 슬롯은 포스터 하나뿐이다 (제목·부제 이미지는 더 쓰지 않는다)", () => {
+    expect(CONCERT_IMAGE_SLOTS).toEqual(["poster"]);
+  });
+  it("포스터 동영상 업로드는 file 필드 하나와 120초 타임아웃을 쓴다", async () => {
+    const file = new File(["video"], "poster.mp4", { type: "video/mp4" });
+    const response = { data: {}, revalidated: true };
+    vi.mocked(apiRequest).mockResolvedValueOnce(response);
+    expect(await uploadPosterVideo(file)).toBe(response);
+    expect(apiRequest).toHaveBeenLastCalledWith("/concert/poster-video", { method: "PUT", body: expect.any(FormData), timeoutMs: 120000 });
+    const body = vi.mocked(apiRequest).mock.lastCall?.[1]?.body as FormData;
+    expect([...body.keys()]).toEqual(["file"]);
+    expect(body.get("file")).toBe(file);
+  });
+  it("삭제 4종은 DELETE로 경로를 인코딩해 보내고 signal을 보존한다", async () => {
+    const signal = new AbortController().signal;
+    const calls = [
+      { run: () => deleteConcertImage("poster", { signal }), path: "/concert/images/poster" },
+      { run: () => deletePosterVideo({ signal }), path: "/concert/poster-video" },
+      { run: () => deleteTimetableImage("day 1", { signal }), path: "/performance-days/day%201/timetable-image" },
+    ];
+    for (const { run, path } of calls) {
+      const response = { data: {}, revalidated: false };
+      vi.mocked(apiRequest).mockResolvedValueOnce(response);
+      expect(await run()).toBe(response);
+      expect(apiRequest).toHaveBeenLastCalledWith(path, { method: "DELETE", signal });
+    }
   });
   it("전송 실패를 호출자에게 전달한다", async () => {
     vi.mocked(apiRequest).mockRejectedValueOnce(new Error("저장 실패"));

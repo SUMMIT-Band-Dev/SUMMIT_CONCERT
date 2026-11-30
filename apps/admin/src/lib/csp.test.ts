@@ -88,6 +88,17 @@ describe("buildContentSecurityPolicy", () => {
     expect(csp).not.toContain("*.supabase.co");
   });
 
+  it("동영상 미리보기용 media-src는 우리 Storage 오리진과 blob:만 연다 (와일드카드·connect-src 제외)", () => {
+    const csp = buildContentSecurityPolicy({ ...prod, supabaseStorageOrigin: "https://ref.supabase.co" });
+    const media = directive(csp, "media-src");
+    expect(media).toContain("'self'");
+    expect(media).toContain("blob:");
+    expect(media).toContain("https://ref.supabase.co");
+    expect(media).not.toContain("*");
+    expect(directive(csp, "connect-src")).not.toContain("blob:");
+    expect(directive(buildContentSecurityPolicy({ apiBaseUrl: "garbage", isDev: false }), "media-src")).not.toContain("https://");
+  });
+
   it("앨범 커버 호스트는 설정과 무관하게 img-src에 항상 있다 (서버 allowlist와 묶인 고정값)", () => {
     const csp = buildContentSecurityPolicy({ apiBaseUrl: "garbage", isDev: false });
     expect(directive(csp, "img-src")).toContain(ALBUM_COVER_IMAGE_ORIGIN);
