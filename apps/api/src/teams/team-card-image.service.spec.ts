@@ -16,7 +16,8 @@ import type { PrismaService } from '../prisma/prisma.service.js';
 import type { UploadedImageFile } from './card-image-upload.interceptor.js';
 
 const TEAM_ID = 21n;
-const PUBLIC_PREFIX = 'https://example-ref.supabase.co/storage/v1/object/public/team-cards';
+const PUBLIC_PREFIX =
+  'https://example-ref.supabase.co/storage/v1/object/public/team-cards';
 
 const jpegFile = (): UploadedImageFile => ({
   buffer: Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10]),
@@ -64,7 +65,10 @@ function createHarness(): Harness {
   const prisma = { lineUp: { findUnique, update } } as unknown as PrismaService;
 
   return {
-    service: new TeamCardImageService(prisma, storage as unknown as StorageClient),
+    service: new TeamCardImageService(
+      prisma,
+      storage as unknown as StorageClient,
+    ),
     storage,
     findUnique,
     update,
@@ -113,6 +117,7 @@ describe('TeamCardImageService — 정상 경로', () => {
 
     expect(response.id).toBe('21');
     expect(typeof response.id).toBe('string');
+    expect(response).not.toHaveProperty('songCount');
   });
 
   it('경로는 팀 id 하위이고 확장자는 매직바이트 판별 결과를 따른다', async () => {
@@ -208,9 +213,7 @@ describe('TeamCardImageService — 저장소 실패', () => {
 
   it('그 외 저장소 실패는 502다', async () => {
     const h = createHarness();
-    h.storage.upload.mockRejectedValue(
-      new StorageRequestError('failed', 500),
-    );
+    h.storage.upload.mockRejectedValue(new StorageRequestError('failed', 500));
 
     await expect(h.service.replace(TEAM_ID, jpegFile())).rejects.toBeInstanceOf(
       BadGatewayException,

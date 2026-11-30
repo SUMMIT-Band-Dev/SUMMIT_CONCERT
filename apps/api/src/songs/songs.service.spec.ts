@@ -14,6 +14,7 @@ interface SongRow {
   teamId: bigint | null;
   title: string;
   singer: string | null;
+  songOrder: number | null;
   albumCoverUrl: string | null;
   youtubeUrl: string | null;
 }
@@ -22,6 +23,7 @@ interface SongRow {
 const initialRows = (): SongRow[] => [
   {
     id: 1n,
+    songOrder: 1,
     teamId: 1n,
     title: '0+0',
     singer: '한로로',
@@ -30,6 +32,7 @@ const initialRows = (): SongRow[] => [
   },
   {
     id: 2n,
+    songOrder: 2,
     teamId: 1n,
     title: 'Congratulations',
     singer: 'Day6',
@@ -38,6 +41,7 @@ const initialRows = (): SongRow[] => [
   },
   {
     id: 3n,
+    songOrder: 3,
     teamId: 1n,
     title: 'Butterfly',
     singer: '러브홀릭스',
@@ -47,6 +51,7 @@ const initialRows = (): SongRow[] => [
   // 같은 제목이지만 팀도 가수도 다르다 — 실데이터의 "Butterfly" 2건과 같은 상황
   {
     id: 4n,
+    songOrder: 1,
     teamId: 2n,
     title: 'Butterfly',
     singer: '전영호',
@@ -84,7 +89,12 @@ function createService(
     findMany: vi.fn(async (args: WhereArgs & OrderByArgs = {}) =>
       store
         .filter((row) => row.teamId === args.where?.teamId)
-        .sort((a, b) => Number(a.id - b.id))
+        .sort((a, b) =>
+          args.orderBy
+            ? (a.songOrder ?? Infinity) - (b.songOrder ?? Infinity) ||
+              Number(a.id - b.id)
+            : Number(a.id - b.id),
+        )
         .map((row) => ({ ...row })),
     ),
 
@@ -99,6 +109,7 @@ function createService(
         teamId: null,
         title: '',
         singer: null,
+        songOrder: null,
         albumCoverUrl: null,
         youtubeUrl: null,
         ...args.data,
@@ -106,6 +117,24 @@ function createService(
       nextId += 1n;
       store.push(created);
       return { ...created };
+    }),
+
+    aggregate: vi.fn(async (args: WhereArgs) => {
+      const orders = store
+        .filter(
+          (row) => row.teamId === args.where?.teamId && row.songOrder !== null,
+        )
+        .map((row) => row.songOrder as number);
+      return {
+        _max: { songOrder: orders.length ? Math.max(...orders) : null },
+      };
+    }),
+
+    delete: vi.fn(async (args: WhereArgs) => {
+      const index = store.findIndex((row) => row.id === args.where?.id);
+      if (index < 0)
+        throw Object.assign(new Error('삭제할 곡 없음'), { code: 'P2025' });
+      return store.splice(index, 1)[0];
     }),
 
     update: vi.fn(async (args: WhereArgs & DataArgs) => {
@@ -154,14 +183,14 @@ function createService(
 }
 
 describe('SongsService.findAllByTeam (F008)', () => {
-  it('id 오름차순으로 조회한다 (공개 프론트의 정렬과 동일)', async () => {
+  it('songOrder 오름차순(NULL은 뒤) → id 오름차순으로 조회한다', async () => {
     const { service, setlist } = createService();
 
     await service.findAllByTeam(1n);
 
     expect(setlist.findMany).toHaveBeenCalledWith({
       where: { teamId: 1n },
-      orderBy: { id: 'asc' },
+      orderBy: [{ songOrder: { sort: 'asc', nulls: 'last' } }, { id: 'asc' }],
     });
   });
 
@@ -173,6 +202,7 @@ describe('SongsService.findAllByTeam (F008)', () => {
     expect(songs).toHaveLength(3);
     expect(songs[0]).toEqual({
       id: '1',
+      songOrder: 1,
       teamId: '1',
       title: '0+0',
       singer: '한로로',
@@ -210,6 +240,42 @@ describe('SongsService.findAllByTeam (F008)', () => {
 describe('SongsService.create (F009)', () => {
   const validDto = { title: '자처', singer: '한로로' };
 
+  it('팀 잠금 → 순서 최댓값 조회 → 등록 순서로 실행한다', async () => {
+    const { service, setlist, $queryRaw } = createService();
+    expect((await service.create(1n, validDto)).songOrder).toBe(4);
+    expect(setlist.aggregate).toHaveBeenCalledWith({
+      where: { teamId: 1n },
+      _max: { songOrder: true },
+    });
+    expect($queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      setlist.aggregate.mock.invocationCallOrder[0],
+    );
+    expect(setlist.aggregate.mock.invocationCallOrder[0]).toBeLessThan(
+      setlist.create.mock.invocationCallOrder[0],
+    );
+  });
+
+  it.each([false, true])(
+    '곡이 없거나 모두 NULL이면 1부터 등록한다 (NULL=%s)',
+    async (nullOrders) => {
+      const rows = nullOrders
+        ? initialRows().map((row) => ({ ...row, songOrder: null }))
+        : [];
+      const { service } = createService(rows);
+      expect((await service.create(1n, validDto)).songOrder).toBe(1);
+    },
+  );
+
+  it('순서 상한 초과는 409이며 쓰지 않는다', async () => {
+    const rows = initialRows();
+    rows[0].songOrder = 32767;
+    const { service, setlist } = createService(rows);
+    await expect(service.create(1n, validDto)).rejects.toBeInstanceOf(
+      ConflictException,
+    );
+    expect(setlist.create).not.toHaveBeenCalled();
+  });
+
   it('곡을 등록하고 id를 문자열로 돌려준다', async () => {
     const { service, store } = createService();
 
@@ -217,6 +283,7 @@ describe('SongsService.create (F009)', () => {
 
     expect(created).toEqual({
       id: '65',
+      songOrder: 4,
       teamId: '1',
       title: '자처',
       singer: '한로로',
@@ -232,7 +299,7 @@ describe('SongsService.create (F009)', () => {
     await service.create(2n, validDto);
 
     expect(setlist.create).toHaveBeenCalledWith({
-      data: { teamId: 2n, title: '자처', singer: '한로로' },
+      data: { teamId: 2n, title: '자처', singer: '한로로', songOrder: 2 },
     });
   });
 
@@ -347,6 +414,131 @@ describe('SongsService.create (F009)', () => {
   });
 });
 
+describe('SongsService.remove', () => {
+  it('잠금 → 삭제 → 조회 순서대로 재번호하고 다른 팀은 보존한다', async () => {
+    const rows = initialRows();
+    rows[0].songOrder = null;
+    rows[2].songOrder = 7;
+    const { service, setlist, $queryRaw, $transaction, store } =
+      createService(rows);
+    const result = await service.remove(2n);
+    expect(result.map((song) => [song.id, song.songOrder])).toEqual([
+      ['3', 1],
+      ['1', 2],
+    ]);
+    expect(store.find((song) => song.id === 4n)?.songOrder).toBe(1);
+    expect($transaction).toHaveBeenCalledOnce();
+    expect($queryRaw.mock.calls[0][1]).toBe(1n);
+    expect($queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      setlist.delete.mock.invocationCallOrder[0],
+    );
+    expect(setlist.delete.mock.invocationCallOrder[0]).toBeLessThan(
+      setlist.update.mock.invocationCallOrder[0],
+    );
+    expect(setlist.update.mock.calls.map(([args]) => args)).toEqual([
+      { where: { id: 3n }, data: { songOrder: 1 } },
+      { where: { id: 1n }, data: { songOrder: 2 } },
+    ]);
+  });
+
+  it('마지막 곡 삭제는 빈 배열이다', async () => {
+    const { service } = createService();
+    await expect(service.remove(4n)).resolves.toEqual([]);
+  });
+
+  it('팀 미배정 곡은 잠금·재번호 없이 삭제한다', async () => {
+    const rows = initialRows();
+    rows[0].teamId = null;
+    const { service, setlist, $queryRaw } = createService(rows);
+    await expect(service.remove(1n)).resolves.toEqual([]);
+    expect($queryRaw).not.toHaveBeenCalled();
+    expect(setlist.findMany).not.toHaveBeenCalled();
+    expect(setlist.update).not.toHaveBeenCalled();
+  });
+
+  it('없는 곡은 404이고 삭제하지 않는다', async () => {
+    const { service, setlist } = createService();
+    await expect(service.remove(999n)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+    expect(setlist.delete).not.toHaveBeenCalled();
+  });
+
+  it('삭제 직전에 사라진 곡(P2025)은 404다', async () => {
+    const { service, setlist } = createService();
+    setlist.delete.mockRejectedValueOnce(
+      Object.assign(new Error('없음'), { code: 'P2025' }),
+    );
+    await expect(service.remove(1n)).rejects.toBeInstanceOf(NotFoundException);
+    expect(setlist.update).not.toHaveBeenCalled();
+  });
+});
+
+describe('SongsService.reorder', () => {
+  it('잠금 후 전체 집합을 검사하고 배열 순서대로 갱신해 반환한다', async () => {
+    const { service, setlist, $queryRaw, $transaction, store } =
+      createService();
+    const result = await service.reorder(1n, { songIds: ['3', '1', '2'] });
+    expect(result.map((song) => [song.id, song.songOrder])).toEqual([
+      ['3', 1],
+      ['1', 2],
+      ['2', 3],
+    ]);
+    expect($queryRaw.mock.invocationCallOrder[0]).toBeLessThan(
+      setlist.findMany.mock.invocationCallOrder[0],
+    );
+    expect(setlist.findMany.mock.invocationCallOrder[0]).toBeLessThan(
+      setlist.update.mock.invocationCallOrder[0],
+    );
+    expect(setlist.update.mock.calls.map(([args]) => args)).toEqual([
+      { where: { id: 3n }, data: { songOrder: 1 } },
+      { where: { id: 1n }, data: { songOrder: 2 } },
+      { where: { id: 2n }, data: { songOrder: 3 } },
+    ]);
+    expect($transaction).toHaveBeenCalledOnce();
+    expect(store.find((song) => song.id === 4n)?.songOrder).toBe(1);
+  });
+
+  it.each([
+    ['1', '1', '2'],
+    ['1', '01', '2'],
+    ['1', 'two'],
+    ['0'],
+    ['9223372036854775808'],
+  ])('중복·잘못된 id는 트랜잭션 전에 400이다 (%j)', async (...songIds) => {
+    const { service, $transaction } = createService();
+    await expect(service.reorder(1n, { songIds })).rejects.toBeInstanceOf(
+      BadRequestException,
+    );
+    expect($transaction).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['1', '2'],
+    ['1', '2', '4'],
+    ['1', '2', '999'],
+    ['1', '2', '3', '4'],
+  ])(
+    '누락·다른 팀·없는 곡·추가 id는 400이고 쓰지 않는다 (%j)',
+    async (...songIds) => {
+      const { service, setlist } = createService();
+      await expect(service.reorder(1n, { songIds })).rejects.toBeInstanceOf(
+        BadRequestException,
+      );
+      expect(setlist.update).not.toHaveBeenCalled();
+    },
+  );
+
+  it('없는 팀은 404다', async () => {
+    const { service, setlist } = createService();
+    await expect(
+      service.reorder(999n, { songIds: ['1'] }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+    expect(setlist.findMany).not.toHaveBeenCalled();
+    expect(setlist.update).not.toHaveBeenCalled();
+  });
+});
+
 describe('SongsService.update (F009)', () => {
   it('제목만 수정하면 가수는 그대로다', async () => {
     const { service } = createService();
@@ -423,6 +615,7 @@ describe('SongsService.update (F009)', () => {
       // 팀 1에 가수만 다른 "0+0"을 추가해 둔다
       {
         id: 5n,
+        songOrder: 4,
         teamId: 1n,
         title: '0+0',
         singer: '다른가수',
@@ -463,6 +656,7 @@ describe('SongsService.update (F009)', () => {
     const { service, $queryRaw } = createService([
       {
         id: 9n,
+        songOrder: null,
         teamId: null,
         title: '미배정곡',
         singer: '아무개',

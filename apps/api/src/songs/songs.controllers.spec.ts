@@ -21,12 +21,31 @@ describe('곡 컨트롤러 — 전역 Guard 회귀', () => {
     ['findAllByTeam', TeamSongsController.prototype.findAllByTeam],
     ['create', TeamSongsController.prototype.create],
     ['update', SongsController.prototype.update],
+    ['remove', SongsController.prototype.remove],
+    ['reorder', TeamSongsController.prototype.reorder],
   ])('%s 핸들러에 @Public()이 붙어 있지 않다', (_name, handler) => {
     expect(Reflect.getMetadata(IS_PUBLIC_KEY, handler)).toBeUndefined();
   });
 });
 
 describe('곡 컨트롤러 — 라우트 선언', () => {
+  it('삭제와 재정렬 경로·메서드를 고정한다', () => {
+    expect(
+      Reflect.getMetadata(PATH_METADATA, SongsController.prototype.remove),
+    ).toBe(':id');
+    expect(
+      Reflect.getMetadata(METHOD_METADATA, SongsController.prototype.remove),
+    ).toBe(RequestMethod.DELETE);
+    expect(
+      Reflect.getMetadata(PATH_METADATA, TeamSongsController.prototype.reorder),
+    ).toBe('reorder');
+    expect(
+      Reflect.getMetadata(
+        METHOD_METADATA,
+        TeamSongsController.prototype.reorder,
+      ),
+    ).toBe(RequestMethod.PATCH);
+  });
   it('조회·등록은 팀 하위 경로, 수정은 평탄한 경로다', () => {
     expect(Reflect.getMetadata(PATH_METADATA, TeamSongsController)).toBe(
       'teams/:teamId/songs',
@@ -34,22 +53,31 @@ describe('곡 컨트롤러 — 라우트 선언', () => {
     expect(Reflect.getMetadata(PATH_METADATA, SongsController)).toBe('songs');
 
     expect(
-      Reflect.getMetadata(PATH_METADATA, TeamSongsController.prototype.findAllByTeam),
+      Reflect.getMetadata(
+        PATH_METADATA,
+        TeamSongsController.prototype.findAllByTeam,
+      ),
     ).toBe('/');
     expect(
       Reflect.getMetadata(PATH_METADATA, TeamSongsController.prototype.create),
     ).toBe('/');
-    expect(Reflect.getMetadata(PATH_METADATA, SongsController.prototype.update)).toBe(
-      ':id',
-    );
+    expect(
+      Reflect.getMetadata(PATH_METADATA, SongsController.prototype.update),
+    ).toBe(':id');
   });
 
   it('메서드가 의도대로 붙어 있다', () => {
     expect(
-      Reflect.getMetadata(METHOD_METADATA, TeamSongsController.prototype.findAllByTeam),
+      Reflect.getMetadata(
+        METHOD_METADATA,
+        TeamSongsController.prototype.findAllByTeam,
+      ),
     ).toBe(RequestMethod.GET);
     expect(
-      Reflect.getMetadata(METHOD_METADATA, TeamSongsController.prototype.create),
+      Reflect.getMetadata(
+        METHOD_METADATA,
+        TeamSongsController.prototype.create,
+      ),
     ).toBe(RequestMethod.POST);
     expect(
       Reflect.getMetadata(METHOD_METADATA, SongsController.prototype.update),
@@ -63,6 +91,8 @@ describe('곡 컨트롤러 — 서비스 위임', () => {
       findAllByTeam: vi.fn().mockResolvedValue([]),
       create: vi.fn().mockResolvedValue({}),
       update: vi.fn().mockResolvedValue({}),
+      remove: vi.fn().mockResolvedValue([]),
+      reorder: vi.fn().mockResolvedValue([]),
     };
 
     return {
@@ -71,6 +101,15 @@ describe('곡 컨트롤러 — 서비스 위임', () => {
       service,
     };
   };
+
+  it('삭제·재정렬은 BigInt 경로 인자와 본문을 위임하고 응답을 반환한다', async () => {
+    const { songs, teamSongs, service } = createControllers();
+    await expect(songs.remove(64n)).resolves.toEqual([]);
+    expect(service.remove).toHaveBeenCalledWith(64n);
+    const dto = { songIds: ['3', '1', '2'] };
+    await expect(teamSongs.reorder(15n, dto)).resolves.toEqual([]);
+    expect(service.reorder).toHaveBeenCalledWith(15n, dto);
+  });
 
   it('조회는 파이프가 변환한 BigInt teamId를 그대로 넘긴다', async () => {
     const { teamSongs, service } = createControllers();

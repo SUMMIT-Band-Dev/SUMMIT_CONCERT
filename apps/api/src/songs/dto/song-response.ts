@@ -15,6 +15,7 @@ export interface SongResponse {
   teamId: string | null;
   title: string;
   singer: string | null;
+  songOrder: number | null;
   /** `album`. 5단계(PRD F010)부터 `PUT /songs/:id/album-cover`로 갱신된다 */
   albumCoverUrl: string | null;
   /** `youtube_url`. F025의 PUT으로 저장하고 DELETE로 연결을 해제한다 */
@@ -24,7 +25,13 @@ export interface SongResponse {
 export function toSongResponse(
   song: Pick<
     SetlistModel,
-    'id' | 'teamId' | 'title' | 'singer' | 'albumCoverUrl' | 'youtubeUrl'
+    | 'id'
+    | 'teamId'
+    | 'title'
+    | 'singer'
+    | 'songOrder'
+    | 'albumCoverUrl'
+    | 'youtubeUrl'
   >,
 ): SongResponse {
   return {
@@ -32,6 +39,7 @@ export function toSongResponse(
     teamId: song.teamId === null ? null : song.teamId.toString(),
     title: song.title,
     singer: song.singer,
+    songOrder: song.songOrder,
     albumCoverUrl: song.albumCoverUrl,
     youtubeUrl: song.youtubeUrl,
   };

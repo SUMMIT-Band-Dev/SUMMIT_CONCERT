@@ -14,7 +14,12 @@ import {
   PERFORMANCE_ORDER_MAX,
   TEAM_NOT_FOUND_MESSAGE,
 } from './teams.constants.js';
-import { toTeamResponse, type TeamResponse } from './dto/team-response.js';
+import {
+  toTeamResponse,
+  toTeamListItemResponse,
+  type TeamResponse,
+  type TeamListItemResponse,
+} from './dto/team-response.js';
 import type { CreateTeamDto } from './dto/create-team.dto.js';
 import type { UpdateTeamDto } from './dto/update-team.dto.js';
 import type { ReorderTeamsDto } from './dto/reorder-teams.dto.js';
@@ -51,8 +56,9 @@ export class TeamsService {
    * day는 문자열 정렬이므로 `day10`이 `day2`보다 앞에 온다. 현재 day1/day2뿐이라
    * 그대로 두었다 (REFACTOR_NOTES §11 참조).
    */
-  async findAll(): Promise<TeamResponse[]> {
+  async findAll(): Promise<TeamListItemResponse[]> {
     const teams = await this.prisma.lineUp.findMany({
+      include: { _count: { select: { songs: true } } },
       orderBy: [
         { day: { sort: 'asc', nulls: 'last' } },
         { performanceOrder: { sort: 'asc', nulls: 'last' } },
@@ -60,7 +66,7 @@ export class TeamsService {
       ],
     });
 
-    return teams.map(toTeamResponse);
+    return teams.map(toTeamListItemResponse);
   }
 
   /**

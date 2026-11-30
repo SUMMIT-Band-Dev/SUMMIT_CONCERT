@@ -21,6 +21,9 @@ export const SINGER_REQUIRED_MESSAGE = '가수를 입력해 주세요.';
 
 export const SONG_NOT_FOUND_MESSAGE = '해당 곡을 찾을 수 없습니다.';
 
+export const SONG_ORDER_MAX = 32767;
+export const REORDER_MAX_SONGS = 50;
+
 /**
  * PK 충돌(P2002) 시 내보내는 메시지.
  *

@@ -62,6 +62,7 @@ interface WhereArgs {
 }
 interface OrderByArgs {
   orderBy?: unknown;
+  include?: unknown;
 }
 interface DataArgs {
   data: Partial<LineUpRow>;
@@ -89,7 +90,10 @@ function createService(rows: LineUpRow[] = initialRows()) {
 
   const lineUp = {
     findMany: vi.fn(async (args: WhereArgs & OrderByArgs = {}) =>
-      sorted(byDay(args.where?.day)).map((row) => ({ ...row })),
+      sorted(byDay(args.where?.day)).map((row) => ({
+        ...row,
+        ...(args.include ? { _count: { songs: row.id === 1n ? 4 : 0 } } : {}),
+      })),
     ),
 
     findFirst: vi.fn(async (args: WhereArgs) => {
@@ -189,6 +193,9 @@ describe('TeamsService — 커밋 후 lineup 재검증', () => {
       expect(revalidate).toHaveBeenCalledExactlyOnceWith(['lineup']);
       expect(result).not.toHaveProperty('revalidated');
       expect(result).not.toHaveProperty('data');
+      for (const row of Array.isArray(result) ? result : [result]) {
+        expect(row).not.toHaveProperty('songCount');
+      }
       if (Array.isArray(result))
         expect(result.map((row) => row.id)).toEqual(['3', '2', '1']);
       else
@@ -228,12 +235,14 @@ describe('TeamsService.findAll (F003)', () => {
     await service.findAll();
 
     expect(lineUp.findMany).toHaveBeenCalledWith({
+      include: { _count: { select: { songs: true } } },
       orderBy: [
         { day: { sort: 'asc', nulls: 'last' } },
         { performanceOrder: { sort: 'asc', nulls: 'last' } },
         { id: 'asc' },
       ],
     });
+    expect(lineUp.findMany).toHaveBeenCalledOnce();
   });
 
   it('id를 문자열로 직렬화하고 PRD 필드명으로 내보낸다', async () => {
@@ -247,8 +256,10 @@ describe('TeamsService.findAll (F003)', () => {
       day: 'day1',
       performanceOrder: 1,
       cardImageUrl: '/day1-team1.png',
+      songCount: 4,
     });
     expect(typeof teams[0].id).toBe('string');
+    expect(teams[1].songCount).toBe(0);
   });
 
   it('응답 전체가 BigInt 없이 JSON으로 직렬화된다', async () => {

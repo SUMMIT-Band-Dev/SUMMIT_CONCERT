@@ -16,6 +16,7 @@ function createHarness() {
       teamId: 7n,
       title: '사랑의 미학',
       singer: '리도어',
+      songOrder: null,
       albumCoverUrl: null,
       youtubeUrl: args.data.youtubeUrl,
     }),
@@ -32,6 +33,7 @@ describe('YoutubeUrlService — URL 저장', () => {
       teamId: 9007199254740995n,
       title: '사랑의 미학',
       singer: '리도어',
+      songOrder: null,
       albumCoverUrl: null,
       youtubeUrl: CANONICAL,
     });
@@ -56,6 +58,7 @@ describe('YoutubeUrlService — URL 저장', () => {
       teamId: '7',
       title: '사랑의 미학',
       singer: '리도어',
+      songOrder: null,
       albumCoverUrl: null,
       youtubeUrl: CANONICAL,
     });
