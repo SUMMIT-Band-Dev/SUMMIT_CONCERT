@@ -4,7 +4,10 @@ import { TeamsService } from './teams.service.js';
 import { CreateTeamDto } from './dto/create-team.dto.js';
 import { UpdateTeamDto } from './dto/update-team.dto.js';
 import { ReorderTeamsDto } from './dto/reorder-teams.dto.js';
-import type { TeamResponse } from './dto/team-response.js';
+import type {
+  TeamListItemResponse,
+  TeamResponse,
+} from './dto/team-response.js';
 
 /**
  * 팀(Line Up) 관리 API (PRD F003~F006).
@@ -18,7 +21,7 @@ export class TeamsController {
   constructor(private readonly teamsService: TeamsService) {}
 
   @Get()
-  findAll(): Promise<TeamResponse[]> {
+  findAll(): Promise<TeamListItemResponse[]> {
     return this.teamsService.findAll();
   }
 

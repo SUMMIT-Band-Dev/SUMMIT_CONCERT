@@ -1,23 +1,34 @@
 // 곡(Setlist) · 앨범 커버 API.
 // 미러링: apps/api/src/songs/{team-songs,songs}.controller.ts, apps/api/src/album-cover/album-cover.controller.ts
 //
-// 삭제 엔드포인트는 없다 — 서버가 MVP 스코프 밖으로 뺀 결정이라(team-songs.controller.ts 주석),
-// 이 화면도 삭제 UI를 만들지 않는다(팀과 같은 방침).
+// 곡 삭제와 팀 내 곡 전체 재정렬을 지원한다.
 
 import { apiRequest, type ApiRequestOptions } from "./client";
 import type { AlbumCoverCandidate, Song } from "./types";
 
 /**
- * GET /teams/:teamId/songs. 정렬은 `id` 오름차순으로 **서버가 고정**한다.
- *
- * `Setlist`에 순서 컬럼이 없고 공개 프론트도 같은 순서로 읽기 때문이다 —
- * 관리자 화면이 다른 순서로 보여 주면 "관리자에서 본 순서"와 "방문자가 보는 순서"가 갈린다.
- * 그래서 이 화면에는 곡 재정렬 기능이 없다.
+ * GET /teams/:teamId/songs. 서버가 songOrder → id 순으로 정렬한다.
  *
  * 없는 팀은 빈 배열이 아니라 404다(잘못된 id와 "아직 곡 없음"을 구분할 수 있게).
  */
 export function listTeamSongs(teamId: string, options: Pick<ApiRequestOptions, "signal"> = {}): Promise<Song[]> {
   return apiRequest<Song[]>(`/teams/${encodeURIComponent(teamId)}/songs`, options);
+}
+
+/** 곡 삭제 후 남은 곡을 1..N 순서로 돌려준다. */
+export function deleteSong(id: string, options: Pick<ApiRequestOptions, "signal"> = {}): Promise<Song[]> {
+  return apiRequest<Song[]>(`/songs/${encodeURIComponent(id)}`, { method: "DELETE", ...options });
+}
+
+/** 팀의 곡 id 전체를 원하는 순서대로 보낸다. */
+export function reorderTeamSongs(
+  teamId: string,
+  songIds: string[],
+  options: Pick<ApiRequestOptions, "signal"> = {},
+): Promise<Song[]> {
+  return apiRequest<Song[]>(`/teams/${encodeURIComponent(teamId)}/songs/reorder`, {
+    method: "PATCH", body: { songIds }, ...options,
+  });
 }
 
 export interface CreateSongInput {

@@ -51,6 +51,7 @@ export function SongFormDialog({ open, onOpenChange, teamId, song }: SongFormDia
     mutationFn: (values) => (song ? updateSong(song.id, values) : createSong(teamId, values)),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.teamSongs(teamId) });
+      if (!isEdit) void queryClient.invalidateQueries({ queryKey: queryKeys.teams, exact: true });
       onOpenChange(false);
     },
   });

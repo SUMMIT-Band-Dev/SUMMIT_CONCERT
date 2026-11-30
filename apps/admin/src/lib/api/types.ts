@@ -32,6 +32,7 @@ export interface Song {
   /** `album`. `PUT /songs/:id/album-cover`로만 갱신된다(곡 수정 DTO에는 없다) */
   albumCoverUrl: string | null;
   youtubeUrl: string | null;
+  songOrder: number | null;
 }
 
 /** 미러링: apps/api/src/album-cover/dto/album-cover-candidate.ts `AlbumCoverCandidate` */
@@ -52,6 +53,9 @@ export interface Team {
   /** work02-7c-2b(카드뉴스 사진 업로드)부터 화면에서 갱신한다. 이번 단계는 읽기만 한다 */
   cardImageUrl: string | null;
 }
+
+/** 미러링: apps/api/src/teams/dto/team-response.ts `TeamListItemResponse` */
+export type TeamListItem = Team & { songCount: number };
 
 /** 미러링: apps/api/src/concert-content/dto/content-response.ts `ConcertResponse` */
 export interface Concert {
