@@ -10,6 +10,7 @@ describe("공개 페이지 주소", () => {
       venue: "/location",
       performanceDays: "/book",
       history: "/history",
+      promo: "/promo",
       ticket: "/ticket-info",
       notice: "/notice",
     });

@@ -18,7 +18,7 @@ const mobileMenuHrefByItem: Record<string, string> = {
   셋리스트: "/setlist",
   "셋리스트 전체 보기": "/event-goods",
   "과거 무대 보기": "/history",
-  "티켓 안내": "/ticket-info",
+  "홍보 영상": "/promo",
   "오시는 길": "/location",
   "관람 유의사항": "/notice",
 };
@@ -51,7 +51,7 @@ export default function SiteHeaderNav({ bookingItems, stageInfoUrl }: {
     },
     {
       title: "시설 및 서비스",
-      items: ["공연장 안내", "셋리스트 전체 보기", "과거 무대 보기", "티켓 안내", "오시는 길", "관람 유의사항"],
+      items: ["공연장 안내", "셋리스트 전체 보기", "과거 무대 보기", "홍보 영상", "오시는 길", "관람 유의사항"],
     },
   ];
 

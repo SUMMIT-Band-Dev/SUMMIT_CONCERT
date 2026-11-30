@@ -67,6 +67,9 @@ export interface Concert {
   showTime: string;
   posterImageUrl: string | null;
   posterVideoUrl: string | null;
+  /** 홍보 영상 링크 2개. 비어 있으면 공개 사이트가 'Coming Soon!' 빈 칸을 보여 준다(구 API 응답에는 필드가 없을 수 있다) */
+  promoVideo1Url?: string | null;
+  promoVideo2Url?: string | null;
   venue: { id: string; name: string; address: string };
   updatedAt: string;
 }

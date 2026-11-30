@@ -13,6 +13,7 @@ import {
 import type { InfoCategory } from './concert-content.constants.js';
 import type {
   UpdateConcertDto,
+  UpdatePromoVideosDto,
   UpdateVenueDto,
   UpdatePerformanceDayDto,
   UpdateTicketDto,
@@ -58,6 +59,29 @@ export class ConcertContentService {
             startDate: new Date(`${dto.startDate}T00:00:00.000Z`),
             endDate: new Date(`${dto.endDate}T00:00:00.000Z`),
             showTime: dto.showTime,
+          },
+          include: { venue: true },
+        }),
+        CONTENT_BASE_ROW_NOT_FOUND,
+      );
+      return toConcertResponse(row);
+    });
+    return {
+      data,
+      revalidated: await this.revalidation.revalidate(['concert']),
+    };
+  }
+
+  /** 홍보 영상 링크 2개를 저장한다. 비어 있는 값은 NULL로 저장해 공개 사이트가 빈 칸을 보여 주게 한다. */
+  async updatePromoVideos(dto: UpdatePromoVideosDto) {
+    const data = await this.prisma.$transaction(async (tx) => {
+      await this.readConcert(tx);
+      const row = await mapRecordNotFound(
+        tx.concert.update({
+          where: { id: 1n },
+          data: {
+            promoVideo1Url: optionalText(dto.promoVideo1Url),
+            promoVideo2Url: optionalText(dto.promoVideo2Url),
           },
           include: { venue: true },
         }),

@@ -75,6 +75,8 @@ model Concert {
   showTime         String
   posterImageUrl   String?
   posterVideoUrl   String?
+  promoVideo1Url   String?
+  promoVideo2Url   String?
   titleImageUrl    String?
   subtitleImageUrl String?
   venueId          BigInt

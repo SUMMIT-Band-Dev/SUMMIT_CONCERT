@@ -34,6 +34,8 @@ function setup() {
     showTime: '18시',
     posterImageUrl: null,
     posterVideoUrl: null,
+    promoVideo1Url: null,
+    promoVideo2Url: null,
     titleImageUrl: null,
     subtitleImageUrl: null,
     venue: { id: 1n, name: '공연장', address: '주소' },
