@@ -139,7 +139,7 @@ export function HistoryPageClient() {
         ) : query.isError ? (
           <ErrorState error={query.error} onRetry={() => void query.refetch()} />
         ) : playlists.length === 0 ? (
-          <p className="rounded-lg border border-dashed p-8 text-center text-sm text-muted-foreground">
+          <p className="rounded-xl border border-dashed bg-card p-10 text-center text-sm text-muted-foreground">
             등록된 재생목록이 없습니다. 위에 유튜브 재생목록 링크를 넣어 추가해 주세요.
           </p>
         ) : (

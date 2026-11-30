@@ -192,7 +192,7 @@ function DraftTeamCard({ team, index, dayKey, draft, issues, disabled, onEdit }:
             aria-label={`${displayName} 일차 이동`}
             value=""
             disabled={disabled}
-            className="h-8 cursor-pointer rounded-lg border border-input bg-background px-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+            className="h-8 cursor-pointer rounded-lg border border-input bg-card px-2 text-sm disabled:cursor-not-allowed disabled:opacity-50"
             onChange={(event) => {
               const target = event.target.value;
               if (target) onEdit((current) => moveTeamToDay(current, team.key, target));

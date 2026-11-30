@@ -179,7 +179,7 @@ export function AutoLinkDialog({ songs, scopeLabel, onOpenChange }: AutoLinkDial
               {sorted.map((item) => {
                 const song = songById.get(item.songId);
                 return (
-                  <li key={item.songId} className="grid gap-1 rounded-md border p-3 text-sm">
+                  <li key={item.songId} className="grid gap-1 rounded-lg border p-3 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
                       <ResultBadge item={item} />
                       <span className="font-medium">{song?.title ?? `곡 ${item.songId}`}</span>

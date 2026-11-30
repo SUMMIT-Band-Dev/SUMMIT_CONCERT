@@ -226,7 +226,7 @@ export function AlbumCoverAutoFillDialog({ songs, onOpenChange }: AlbumCoverAuto
                   const shownCover = changedUrl ?? item.albumCoverUrl;
                   const canChange = song !== undefined && item.status !== "skipped";
                   return (
-                    <li key={item.songId} className="flex items-start gap-3 rounded-md border p-3 text-sm">
+                    <li key={item.songId} className="flex items-start gap-3 rounded-lg border p-3 text-sm">
                       <CardImageThumb url={shownCover} alt={`${song?.title ?? "곡"} 앨범 커버`} className="size-14 shrink-0" iconClassName="size-5" />
                       <div className="grid min-w-0 flex-1 gap-1">
                         <div className="flex flex-wrap items-center gap-2">

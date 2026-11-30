@@ -47,7 +47,7 @@ export function YoutubePageClient() {
               id={filterId}
               value={teamId}
               onChange={(event) => setTeamId(event.target.value)}
-              className="h-(--control-height) max-w-full rounded-md border bg-background px-3 text-body"
+              className="h-(--control-height) max-w-full rounded-lg border border-input bg-card px-3 text-body shadow-control"
             >
               <option value="">전체 팀</option>
               {teams.data?.map((team) => (
@@ -91,7 +91,7 @@ function TeamYoutubeSongs({ team, onlyUnlinked, onEdit }: { team: Team; onlyUnli
   const query = useQuery({ queryKey: queryKeys.teamSongs(team.id), queryFn: ({ signal }) => listTeamSongs(team.id, { signal }) });
   const songs = query.data?.filter((song) => !onlyUnlinked || !song.youtubeUrl) ?? [];
   return (
-    <section className="grid gap-3 rounded-lg border bg-card p-4">
+    <section className="grid gap-3 rounded-xl border bg-card p-5 shadow-card">
       <h2 className="text-section font-medium">{team.teamName}</h2>
       {query.isPending ? <LoadingState /> : null}
       {query.isError ? <ErrorState error={query.error} onRetry={() => query.refetch()} /> : null}

@@ -24,7 +24,7 @@ interface EmptyStateProps {
 
 export function EmptyState({ title, description, action, bare = false }: EmptyStateProps) {
   return (
-    <div className={bare ? "px-4 py-10 text-center" : "rounded-lg border border-dashed bg-card px-6 py-12 text-center"}>
+    <div className={bare ? "px-4 py-10 text-center" : "rounded-xl border border-dashed bg-card px-6 py-14 text-center"}>
       <p className="text-section font-medium">{title}</p>
       {description ? <p className="mt-1 text-body text-muted-foreground">{description}</p> : null}
       {action ? <div className="mt-4">{action}</div> : null}

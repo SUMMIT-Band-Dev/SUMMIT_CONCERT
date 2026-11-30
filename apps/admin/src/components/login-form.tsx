@@ -146,7 +146,7 @@ export function LoginForm({ initialUsername = "", onSuccess }: LoginFormProps) {
         ) : null}
       </div>
 
-      <Button type="submit" disabled={isBlocked || mutation.isPending}>
+      <Button type="submit" size="lg" className="mt-1" disabled={isBlocked || mutation.isPending}>
         {mutation.isPending ? "로그인 중…" : "로그인"}
       </Button>
     </form>
