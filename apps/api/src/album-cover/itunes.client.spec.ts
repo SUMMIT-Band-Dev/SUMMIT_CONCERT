@@ -102,7 +102,9 @@ describe('HttpItunesClient — 응답 해석', () => {
 
   it('결과 0건은 빈 배열이고 오류가 아니다', async () => {
     // KR 스토어프런트가 실제로 이 모양을 돌려준다 (HTTP 200 + resultCount 0)
-    fetchMock.mockResolvedValue(itunesResponse({ resultCount: 0, results: [] }));
+    fetchMock.mockResolvedValue(
+      itunesResponse({ resultCount: 0, results: [] }),
+    );
 
     await expect(new HttpItunesClient().search('없는 곡')).resolves.toEqual([]);
   });

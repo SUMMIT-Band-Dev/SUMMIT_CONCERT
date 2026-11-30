@@ -56,7 +56,9 @@ describe('UpdateAlbumCoverDto', () => {
 
   it('길이 상한을 넘으면 400이다', async () => {
     await expect(
-      messageOf({ url: `https://a.com/${'x'.repeat(ALBUM_COVER_URL_MAX_LENGTH)}` }),
+      messageOf({
+        url: `https://a.com/${'x'.repeat(ALBUM_COVER_URL_MAX_LENGTH)}`,
+      }),
     ).resolves.toMatch(new RegExp(`${ALBUM_COVER_URL_MAX_LENGTH}자`));
   });
 
@@ -83,8 +85,8 @@ describe('UpdateAlbumCoverDto', () => {
   it('형식 검증(https·호스트·경로)은 DTO가 아니라 서비스가 한다', async () => {
     // 벤치마크 스크립트가 같은 함수로 후보를 판정할 수 있도록 분리해 둔 결과다.
     // DTO 단계에서는 통과하고, 서비스의 assertAlbumCoverUrl이 400을 낸다.
-    await expect(validate({ url: 'http://example.com/a.jpg' })).resolves.toMatchObject(
-      { url: 'http://example.com/a.jpg' },
-    );
+    await expect(
+      validate({ url: 'http://example.com/a.jpg' }),
+    ).resolves.toMatchObject({ url: 'http://example.com/a.jpg' });
   });
 });

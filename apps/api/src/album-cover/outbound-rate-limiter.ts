@@ -20,8 +20,7 @@ export class OutboundRateLimitException extends HttpException {
 }
 
 export type AcquireResult =
-  | { allowed: true }
-  | { allowed: false; retryAfterSeconds: number };
+  { allowed: true } | { allowed: false; retryAfterSeconds: number };
 
 /**
  * 우리가 **밖으로 내보내는** 호출의 분당 상한 (PRD F010).

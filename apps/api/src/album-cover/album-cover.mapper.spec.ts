@@ -1,5 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { buildSearchTerm, toAlbumCoverCandidates } from './album-cover.mapper.js';
+import {
+  buildSearchTerm,
+  toAlbumCoverCandidates,
+} from './album-cover.mapper.js';
 import { checkAlbumCoverUrl } from './album-cover-url.js';
 import type { ItunesTrack } from './itunes.client.js';
 
@@ -30,7 +33,9 @@ describe('buildSearchTerm', () => {
   });
 
   it('앞뒤 공백과 연속 공백을 정리한다', () => {
-    expect(buildSearchTerm('  빨간   피터 ', ' 쏜애플 ')).toBe('빨간 피터 쏜애플');
+    expect(buildSearchTerm('  빨간   피터 ', ' 쏜애플 ')).toBe(
+      '빨간 피터 쏜애플',
+    );
   });
 
   it('NFD로 들어온 한글을 NFC로 맞춘다', () => {
@@ -73,9 +78,9 @@ describe('toAlbumCoverCandidates', () => {
     // 꼬리표 형태가 다르면 축소가 동작하지 않아 600px 원본이 그대로 내려간다.
     const [candidate] = toAlbumCoverCandidates([realTrack]);
 
-    expect(candidate.artworkUrl.replace(/\/\d+x\d+bb\.jpg$/i, '/112x112bb.jpg')).toBe(
-      `${HANRORO_ARTWORK_BASE}/112x112bb.jpg`,
-    );
+    expect(
+      candidate.artworkUrl.replace(/\/\d+x\d+bb\.jpg$/i, '/112x112bb.jpg'),
+    ).toBe(`${HANRORO_ARTWORK_BASE}/112x112bb.jpg`);
   });
 
   it('아트워크가 같은 트랙은 하나로 묶는다', () => {
@@ -119,7 +124,10 @@ describe('toAlbumCoverCandidates', () => {
   it('아트워크가 없거나 형태가 다른 트랙은 건너뛴다', () => {
     const tracks: ItunesTrack[] = [
       { trackName: '아트워크 없음' },
-      { trackName: '꼬리표 없음', artworkUrl100: 'https://is1-ssl.mzstatic.com/a.jpg' },
+      {
+        trackName: '꼬리표 없음',
+        artworkUrl100: 'https://is1-ssl.mzstatic.com/a.jpg',
+      },
       realTrack,
     ];
 
@@ -150,7 +158,8 @@ describe('toAlbumCoverCandidates', () => {
     // 걸러 버리면 "후보 없음"으로 보여 벤치마크가 호스트 분포를 관측할 수 없다
     const other: ItunesTrack = {
       ...realTrack,
-      artworkUrl100: 'https://is5-ssl.mzstatic.com/image/thumb/A/x.jpg/100x100bb.jpg',
+      artworkUrl100:
+        'https://is5-ssl.mzstatic.com/image/thumb/A/x.jpg/100x100bb.jpg',
     };
 
     const candidates = toAlbumCoverCandidates([other]);

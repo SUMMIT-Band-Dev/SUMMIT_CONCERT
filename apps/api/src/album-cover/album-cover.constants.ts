@@ -66,7 +66,9 @@ export const ARTWORK_SIZE_SUFFIX_PATTERN = /\/\d+x\d+bb\.jpg$/i;
  * 쓰는 경우가 있는지는 **확인하지 못했다.** 벤치마크에서 관측된 호스트 분포를 보고
  * 필요하면 이 목록과 `next.config.ts`를 함께 넓힌다.
  */
-export const ALBUM_COVER_ALLOWED_HOSTS: readonly string[] = ['is1-ssl.mzstatic.com'];
+export const ALBUM_COVER_ALLOWED_HOSTS: readonly string[] = [
+  'is1-ssl.mzstatic.com',
+];
 
 /**
  * 허용 경로 형태.
@@ -85,7 +87,8 @@ export const ALBUM_COVER_PATH_PATTERN =
  */
 export const ALBUM_COVER_URL_MAX_LENGTH = 255;
 
-export const ALBUM_COVER_URL_REQUIRED_MESSAGE = '앨범 커버 URL을 입력해 주세요.';
+export const ALBUM_COVER_URL_REQUIRED_MESSAGE =
+  '앨범 커버 URL을 입력해 주세요.';
 export const ALBUM_COVER_URL_TOO_LONG_MESSAGE = `앨범 커버 URL은 ${ALBUM_COVER_URL_MAX_LENGTH}자를 넘을 수 없습니다.`;
 export const ALBUM_COVER_URL_INVALID_MESSAGE =
   '허용되지 않은 앨범 커버 URL입니다. 후보 목록에서 받은 주소를 그대로 보내 주세요.';
@@ -96,3 +99,14 @@ export const ALBUM_COVER_UPSTREAM_MESSAGE =
   '앨범 커버 검색 서비스에서 결과를 가져오지 못했습니다.';
 export const ALBUM_COVER_RATE_LIMIT_MESSAGE =
   '앨범 커버 검색 요청이 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+
+/**
+ * 자동 채우기 한 번의 요청이 처리하는 곡 수 상한.
+ *
+ * 곡마다 iTunes를 한 번 부르고(실측 0.2~0.5초) 호출은 프로세스 전체에서 분당 15회로 묶여 있다.
+ * 어드민이 5곡씩 나눠 보내고, 상한에 걸리면 서버가 알려 준 시간만큼 기다렸다가 이어서 보낸다.
+ */
+export const ALBUM_COVER_AUTO_FILL_MAX_SONGS = 10;
+
+/** iTunes가 직접 403·429로 거절했을 때 다시 시도하기 전에 기다릴 시간(초). 한도 초과 시 업스트림의 응답을 확인하지 못해 보수적으로 잡는다. */
+export const ITUNES_BLOCKED_RETRY_SECONDS = 60;

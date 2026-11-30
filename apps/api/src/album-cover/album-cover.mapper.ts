@@ -60,7 +60,10 @@ export function toAlbumCoverCandidates(
     const artwork = track.artworkUrl100;
 
     // 크기 꼬리표가 없으면 600x600으로 바꿀 방법이 없다 — 추측해서 만들지 않고 버린다.
-    if (typeof artwork !== 'string' || !ARTWORK_SIZE_SUFFIX_PATTERN.test(artwork)) {
+    if (
+      typeof artwork !== 'string' ||
+      !ARTWORK_SIZE_SUFFIX_PATTERN.test(artwork)
+    ) {
       continue;
     }
 

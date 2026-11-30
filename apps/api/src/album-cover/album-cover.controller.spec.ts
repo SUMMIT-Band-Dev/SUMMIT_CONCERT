@@ -14,7 +14,9 @@ import type { AlbumCoverService } from './album-cover.service.js';
 
 describe('AlbumCoverController — 전역 Guard 회귀', () => {
   it('컨트롤러 클래스에 @Public()이 붙어 있지 않다', () => {
-    expect(Reflect.getMetadata(IS_PUBLIC_KEY, AlbumCoverController)).toBeUndefined();
+    expect(
+      Reflect.getMetadata(IS_PUBLIC_KEY, AlbumCoverController),
+    ).toBeUndefined();
   });
 
   it.each([
@@ -34,21 +36,31 @@ describe('AlbumCoverController — 라우트 선언', () => {
 
   it('후보 조회는 GET candidates, 반영은 PUT이다', () => {
     expect(
-      Reflect.getMetadata(PATH_METADATA, AlbumCoverController.prototype.findCandidates),
+      Reflect.getMetadata(
+        PATH_METADATA,
+        AlbumCoverController.prototype.findCandidates,
+      ),
     ).toBe('candidates');
     expect(
-      Reflect.getMetadata(METHOD_METADATA, AlbumCoverController.prototype.findCandidates),
+      Reflect.getMetadata(
+        METHOD_METADATA,
+        AlbumCoverController.prototype.findCandidates,
+      ),
     ).toBe(RequestMethod.GET);
 
     expect(
-      Reflect.getMetadata(METHOD_METADATA, AlbumCoverController.prototype.update),
+      Reflect.getMetadata(
+        METHOD_METADATA,
+        AlbumCoverController.prototype.update,
+      ),
     ).toBe(RequestMethod.PUT);
   });
 
   it('Retry-After 필터가 붙어 있다', () => {
     // 빠지면 429는 나가지만 Retry-After 헤더가 사라진다
     const filters: unknown[] =
-      Reflect.getMetadata(EXCEPTION_FILTERS_METADATA, AlbumCoverController) ?? [];
+      Reflect.getMetadata(EXCEPTION_FILTERS_METADATA, AlbumCoverController) ??
+      [];
 
     expect(filters).toContain(OutboundRateLimitFilter);
   });
@@ -62,7 +74,9 @@ describe('AlbumCoverController — 서비스 위임', () => {
     };
 
     return {
-      controller: new AlbumCoverController(service as unknown as AlbumCoverService),
+      controller: new AlbumCoverController(
+        service as unknown as AlbumCoverService,
+      ),
       service,
     };
   };
@@ -80,7 +94,10 @@ describe('AlbumCoverController — 서비스 위임', () => {
 
     await controller.update(50n, { url: 'https://example.com/a.jpg' });
 
-    expect(service.update).toHaveBeenCalledWith(50n, 'https://example.com/a.jpg');
+    expect(service.update).toHaveBeenCalledWith(
+      50n,
+      'https://example.com/a.jpg',
+    );
   });
 });
 
