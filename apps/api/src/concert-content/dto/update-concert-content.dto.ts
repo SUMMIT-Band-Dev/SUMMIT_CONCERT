@@ -195,3 +195,19 @@ export class InfoCategoryQueryDto {
   @TrimString()
   category: InfoCategory;
 }
+
+/**
+ * 홍보 영상 링크 저장(PUT). 두 링크를 **모두** 보낸다 — 빈 문자열이나 null은 그 칸을 비운다.
+ * https 링크만 받는다(공개 사이트가 그대로 `<a href>`로 쓴다).
+ */
+export class UpdatePromoVideosDto {
+  @IsOptionalHttpsUrl()
+  @IsOptional()
+  @TrimString()
+  promoVideo1Url?: string | null;
+
+  @IsOptionalHttpsUrl()
+  @IsOptional()
+  @TrimString()
+  promoVideo2Url?: string | null;
+}

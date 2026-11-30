@@ -1,0 +1,49 @@
+-- 롤백 SQL — 20261203120000_add_promo_video_urls
+--
+-- ⚠️ 이 파일은 적용하지 않는다. 사용자 판단을 위한 절차 문서이며 모든 SQL은 주석이다.
+-- ⚠️ 적용된 migration.sql은 수정하지 않는다. 체크섬과 다른 환경의 이력을 보존한다.
+-- ⚠️ 컬럼을 지우면 등록해 둔 홍보 영상 링크 2개가 사라진다.
+--
+-- ============================================================================
+-- 0) 실행 순서 — 코드 먼저, DB 나중
+-- ============================================================================
+-- 새 API는 promoVideo1Url·promoVideo2Url을 읽고 쓰므로 이 커밋 이전 API를 먼저 배포한 뒤 컬럼을 지운다.
+-- (공개 사이트는 컬럼 조회가 실패해도 빈 칸으로 대체해 깨지지 않는다)
+--
+-- ============================================================================
+-- 1) 실제 스키마와 Prisma 이력을 먼저 확인한다
+-- ============================================================================
+-- 오류·접속 정보가 들어 있을 수 있는 logs 컬럼은 조회하지 않는다.
+-- SELECT migration_name, started_at, finished_at, rolled_back_at, applied_steps_count
+-- FROM "_prisma_migrations"
+-- WHERE migration_name = '20261203120000_add_promo_video_urls';
+--
+-- SELECT column_name, data_type FROM information_schema.columns
+-- WHERE table_schema = 'public' AND table_name = 'Concert'
+--   AND column_name IN ('promoVideo1Url', 'promoVideo2Url');
+--
+-- ============================================================================
+-- 2) 되돌리는 SQL — 실제 상태와 3)의 이력 처리에 맞춰 선택한다
+-- ============================================================================
+-- ▶ 수동 실행용 — 콘솔의 트랜잭션 동작을 먼저 확인한다.
+-- BEGIN;
+-- SET LOCAL lock_timeout = '5s';
+-- ALTER TABLE "Concert" DROP COLUMN "promoVideo1Url";
+-- ALTER TABLE "Concert" DROP COLUMN "promoVideo2Url";
+-- COMMIT;
+--
+-- ▶ 정방향 마이그레이션용 — 더 늦은 타임스탬프의 새 migration.sql에 옮긴다.
+-- 파일 전체가 암묵적 트랜잭션에서 실행되므로 명시적 경계는 넣지 않는다.
+-- SET LOCAL lock_timeout = '5s';
+-- ALTER TABLE "Concert" DROP COLUMN "promoVideo1Url";
+-- ALTER TABLE "Concert" DROP COLUMN "promoVideo2Url";
+--
+-- ============================================================================
+-- 3) Prisma 이력 처리 — 이력은 append-only로 보존한다
+-- ============================================================================
+-- 실패 기록이고 컬럼이 없어 롤백 상태와 일치하면:
+-- npx prisma migrate resolve --rolled-back 20261203120000_add_promo_video_urls
+-- 실패 기록인데 컬럼이 남아 있다면 실제 적용 상태를 먼저 조사하고 복구한 뒤 처리한다.
+-- 성공 기록이면 더 늦은 타임스탬프의 정방향 DROP 마이그레이션을 새로 만든다.
+-- 사용자가 migrate deploy로 적용하며, 성공 기록에는 --rolled-back을 쓰지 않는다.
+-- 적용된 파일이나 기존 이력을 수정·삭제하지 않는다.

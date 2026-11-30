@@ -33,6 +33,8 @@ describe('공연 콘텐츠 응답 매퍼', () => {
       showTime: '18시',
       posterImageUrl: '/poster',
       posterVideoUrl: null,
+      promoVideo1Url: 'https://youtu.be/aaaaaaaaaaa',
+      promoVideo2Url: null,
       titleImageUrl: null,
       subtitleImageUrl: null,
       venueId: venue.id,
@@ -48,6 +50,8 @@ describe('공연 콘텐츠 응답 매퍼', () => {
       showTime: '18시',
       posterImageUrl: '/poster',
       posterVideoUrl: null,
+      promoVideo1Url: 'https://youtu.be/aaaaaaaaaaa',
+      promoVideo2Url: null,
       venue: { id: '9007199254740993', name: '공연장', address: '주소' },
       updatedAt: '2026-10-21T01:23:45.678Z',
     });

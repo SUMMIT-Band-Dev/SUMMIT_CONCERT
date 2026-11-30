@@ -16,6 +16,9 @@ export interface ConcertResponse {
   showTime: string;
   posterImageUrl: string | null;
   posterVideoUrl: string | null;
+  /** 홍보 영상 링크 2개(공개 '홍보 영상' 페이지). 비어 있으면 공개 사이트가 'Coming Soon!' 빈 칸을 보여 준다 */
+  promoVideo1Url: string | null;
+  promoVideo2Url: string | null;
   venue: { id: string; name: string; address: string };
   updatedAt: string;
 }
@@ -64,6 +67,8 @@ export function toConcertResponse(
     showTime: row.showTime,
     posterImageUrl: row.posterImageUrl,
     posterVideoUrl: row.posterVideoUrl,
+    promoVideo1Url: row.promoVideo1Url,
+    promoVideo2Url: row.promoVideo2Url,
     venue: {
       id: row.venue.id.toString(),
       name: row.venue.name,

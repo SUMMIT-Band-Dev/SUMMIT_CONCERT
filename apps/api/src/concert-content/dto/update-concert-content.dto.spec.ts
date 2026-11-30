@@ -8,6 +8,7 @@ import {
   UpdateVenueDto,
   UpdatePerformanceDayDto,
   UpdateTicketDto,
+  UpdatePromoVideosDto,
   UpdateInfoSectionsDto,
   InfoCategoryQueryDto,
 } from './update-concert-content.dto.js';
@@ -357,4 +358,53 @@ describe('안내 섹션 DTO와 선언되지 않은 필드', () => {
       ).rejects.toMatchObject({ status: 400 });
     },
   );
+});
+
+describe('홍보 영상 링크 DTO', () => {
+  const ok = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+
+  it('https 링크와 빈 값(비움)을 받는다', async () => {
+    for (const input of [
+      { promoVideo1Url: ok, promoVideo2Url: 'https://youtu.be/dQw4w9WgXcQ' },
+      { promoVideo1Url: ok },
+      { promoVideo1Url: '', promoVideo2Url: '' },
+      { promoVideo1Url: null, promoVideo2Url: null },
+      {},
+    ])
+      expect(await errors(UpdatePromoVideosDto, input)).toHaveLength(0);
+  });
+
+  it('앞뒤 공백은 지우고 검사한다', async () => {
+    const dto = plainToInstance(UpdatePromoVideosDto, {
+      promoVideo1Url: `  ${ok}  `,
+    });
+    expect(dto.promoVideo1Url).toBe(ok);
+    expect(
+      await errors(UpdatePromoVideosDto, { promoVideo1Url: `  ${ok}  ` }),
+    ).toHaveLength(0);
+  });
+
+  it.each([
+    ['http 주소', 'http://example.com/video'],
+    ['javascript 주소', 'javascript:alert(1)'],
+    ['상대 경로', '/video'],
+    ['글자만', '영상 링크'],
+    ['사용자 정보 포함', 'https://user:pass@example.com/video'],
+    ['너무 긴 주소', `https://example.com/${'a'.repeat(2100)}`],
+    ['문자열이 아님', 123],
+  ])('올바르지 않은 링크를 거절한다: %s', async (_label, value) => {
+    expect(
+      (await errors(UpdatePromoVideosDto, { promoVideo1Url: value })).length,
+    ).toBeGreaterThan(0);
+    expect(
+      (await errors(UpdatePromoVideosDto, { promoVideo2Url: value })).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('선언되지 않은 필드는 거절한다', async () => {
+    expect(
+      (await errors(UpdatePromoVideosDto, { promoVideo1Url: ok, other: 'x' }))
+        .length,
+    ).toBeGreaterThan(0);
+  });
 });
