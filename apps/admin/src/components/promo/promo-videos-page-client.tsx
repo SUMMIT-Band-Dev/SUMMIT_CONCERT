@@ -26,17 +26,21 @@ import {
 import { queryKeys } from "@/lib/query-keys";
 
 const SLOTS = [
-  { name: "promoVideo1Url", label: "홍보 영상 1 링크" },
-  { name: "promoVideo2Url", label: "홍보 영상 2 링크" },
+  { name: "promoVideo1Url", label: "홍보 영상 1 링크", title: "홍보 영상 1" },
+  { name: "promoVideo2Url", label: "홍보 영상 2 링크", title: "홍보 영상 2" },
 ] as const;
 
 /** 입력한 링크가 공개 사이트에서 어떻게 보일지 미리 보여 준다: 비어 있으면 Coming Soon!, 유튜브면 썸네일, 그 밖의 링크는 재생 아이콘 */
-function PromoPreview({ control, name, label }: { control: Control<PromoVideosFormValues>; name: (typeof SLOTS)[number]["name"]; label: string }) {
+function PromoPreview({ control, name, title }: { control: Control<PromoVideosFormValues>; name: (typeof SLOTS)[number]["name"]; title: string }) {
   const value = (useWatch({ control, name }) ?? "").trim();
   const thumbnail = value ? getYoutubeThumbnailUrl(value) : null;
 
   return (
-    <div className="relative aspect-video w-full max-w-xs overflow-hidden rounded-xl border bg-muted" aria-label={`${label} 미리보기`}>
+    <div
+      role="img"
+      aria-label={`${title} 공개 화면 미리보기${value ? "" : " (비어 있음: Coming Soon!)"}`}
+      className="relative aspect-video w-full max-w-xs overflow-hidden rounded-xl border bg-muted"
+    >
       {!value ? (
         <div className="flex size-full items-center justify-center text-section font-semibold tracking-tight text-muted-foreground">Coming Soon!</div>
       ) : thumbnail ? (
@@ -97,7 +101,7 @@ function PromoVideosForm({ concert }: { concert: Concert }) {
                       {error.message}
                     </p>
                   ) : null}
-                  <PromoPreview control={form.control} name={slot.name} label={slot.label} />
+                  <PromoPreview control={form.control} name={slot.name} title={slot.title} />
                 </div>
               );
             })}
