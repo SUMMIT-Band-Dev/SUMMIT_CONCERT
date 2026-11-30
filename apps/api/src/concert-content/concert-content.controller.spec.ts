@@ -58,6 +58,7 @@ describe('공연 콘텐츠 라우트와 인증 메타데이터', () => {
             'removeImage',
             'replacePosterVideo',
             'removePosterVideo',
+            'updatePromoVideos',
           ],
         ],
         [VenueController, ['geocode']],
@@ -288,5 +289,43 @@ describe('삭제·동영상 라우트 메타데이터', () => {
     expect(images.removePosterVideo).toHaveBeenCalledOnce();
     expect(images.replacePosterVideo).toHaveBeenCalledExactlyOnceWith(file);
     expect(images.removeTimetable).toHaveBeenCalledExactlyOnceWith('day1');
+  });
+});
+
+describe('홍보 영상 라우트', () => {
+  const proto = ConcertController.prototype as unknown as Record<
+    string,
+    object
+  >;
+
+  it('PUT /concert/promo-videos 이고 인증을 요구하며 업로드 파서가 없다', () => {
+    expect(Reflect.getMetadata(METHOD_METADATA, proto.updatePromoVideos)).toBe(
+      RequestMethod.PUT,
+    );
+    expect(Reflect.getMetadata(PATH_METADATA, proto.updatePromoVideos)).toBe(
+      'promo-videos',
+    );
+    expect(
+      Reflect.getMetadata(IS_PUBLIC_KEY, proto.updatePromoVideos),
+    ).toBeUndefined();
+    expect(
+      Reflect.getMetadata(INTERCEPTORS_METADATA, proto.updatePromoVideos),
+    ).toBeUndefined();
+  });
+
+  it('요청 본문을 서비스로 그대로 넘긴다', async () => {
+    const updatePromoVideos = vi
+      .fn()
+      .mockResolvedValue({ data: {}, revalidated: true });
+    const controller = new ConcertController(
+      { updatePromoVideos } as unknown as ConcertContentService,
+      {} as ConcertImageService,
+    );
+    const dto = {
+      promoVideo1Url: 'https://youtu.be/dQw4w9WgXcQ',
+      promoVideo2Url: null,
+    };
+    await controller.updatePromoVideos(dto);
+    expect(updatePromoVideos).toHaveBeenCalledExactlyOnceWith(dto);
   });
 });

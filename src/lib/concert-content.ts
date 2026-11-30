@@ -84,6 +84,27 @@ const getPosterVideoUrl = cache(async (): Promise<string | null> => {
   }
 });
 
+// 홍보 영상 링크 2개. 홍보 영상은 별도 페이지의 보조 요소라 공연 기본 정보와 따로 조회하고, 실패하면(예: 컬럼이 아직 없는 DB)
+// 둘 다 빈 칸으로 본다 — 그러면 공개 페이지가 'Coming Soon!' 빈 칸을 보여 줘 빌드와 화면이 깨지지 않는다.
+export const getPromoVideoUrls = cache(async (): Promise<[string | null, string | null]> => {
+  const queryName = "getPromoVideoUrls";
+  try {
+    const client = createContentClient(["concert"]);
+    const { data, error } = await client.from("Concert").select("promoVideo1Url, promoVideo2Url").eq("id", 1).single();
+    if (error) throw new ConcertContentError(queryName);
+    const row = readRow(data, queryName);
+    // 링크는 그대로 <a href>가 되므로 https만 쓴다(서버도 https만 저장하지만 한 번 더 거른다)
+    const readLink = (value: unknown) => {
+      const url = readOptionalString(value, queryName);
+      return url && url.startsWith("https://") ? url : null;
+    };
+    return [readLink(row.promoVideo1Url), readLink(row.promoVideo2Url)];
+  } catch {
+    console.warn("[concert-content] 홍보 영상 링크를 불러오지 못해 빈 칸으로 대체합니다.");
+    return [null, null];
+  }
+});
+
 export const getConcert = cache(async (): Promise<ConcertContent> => {
   const queryName = "getConcert";
   const client = createContentClient(["concert"]);

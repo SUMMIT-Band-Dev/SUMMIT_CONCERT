@@ -111,3 +111,11 @@ export function deleteConcertImage(slot: ConcertImageSlot, options: RequestOptio
 export function deleteTimetableImage(dayKey: string, options: RequestOptions = {}): Promise<SaveResult<PerformanceDay>> {
   return apiRequest(`/performance-days/${encodeURIComponent(dayKey)}/timetable-image`, { method: "DELETE", ...options });
 }
+
+/** 홍보 영상 링크 2개를 저장한다(전체 교체). 빈 문자열은 그 칸을 비운다 */
+export function updatePromoVideos(
+  input: { promoVideo1Url: string; promoVideo2Url: string },
+  options: RequestOptions = {},
+): Promise<SaveResult<Concert>> {
+  return apiRequest("/concert/promo-videos", { method: "PUT", body: input, ...options });
+}

@@ -8,7 +8,7 @@ type ServiceCard = {
     | "NoticeCard"
     | "ContactUsCard"
     | "EventMDCard"
-    | "TicketInfoCard"
+    | "PromoCard"
     | "StageInfoCard";
   englishLabel: string;
   koreanLabel: string;
@@ -84,7 +84,8 @@ function HistoryIcon({ className }: IconProps) {
   );
 }
 
-function TicketInfoIcon({ className }: IconProps) {
+// 홍보 영상: 영화 슬레이트(클래퍼보드) 모양
+function PromoIcon({ className }: IconProps) {
   return (
     <svg
       aria-hidden
@@ -92,30 +93,11 @@ function TicketInfoIcon({ className }: IconProps) {
       className={className}
       fill="currentColor"
     >
-      <path d="M6 11.5a3 3 0 1 1 0 6V24h20v-6.5a3 3 0 1 1 0-6V8H6v3.5Z" />
-      <rect
-        x="15.2"
-        y="10.5"
-        width="1.6"
-        height="2.8"
-        rx="0.8"
-        fill="rgba(0,0,0,0.32)"
-      />
-      <rect
-        x="15.2"
-        y="15.2"
-        width="1.6"
-        height="2.8"
-        rx="0.8"
-        fill="rgba(0,0,0,0.32)"
-      />
-      <rect
-        x="15.2"
-        y="20"
-        width="1.6"
-        height="2.8"
-        rx="0.8"
-        fill="rgba(0,0,0,0.32)"
+      <rect x="5" y="12" width="22" height="15" rx="3" />
+      <rect x="5" y="6.5" width="22" height="4.5" rx="1.4" transform="rotate(-5 16 8.75)" />
+      <path
+        d="M14 15.6v7.2a.7.7 0 0 0 1.1.6l5.4-3.6a.7.7 0 0 0 0-1.2L15.1 15a.7.7 0 0 0-1.1.6z"
+        fill="rgba(0,0,0,0.34)"
       />
     </svg>
   );
@@ -186,7 +168,7 @@ const serviceCardIconById: Record<ServiceCard["id"], ComponentType<IconProps>> =
   StageInfoCard: StageInfoIcon,
   EventMDCard: SetlistFullIcon,
   HistoryCard: HistoryIcon,
-  TicketInfoCard: TicketInfoIcon,
+  PromoCard: PromoIcon,
   ContactUsCard: ContactUsIcon,
   NoticeCard: NoticeIcon,
 };
@@ -208,9 +190,9 @@ const serviceCards: ServiceCard[] = [
     koreanLabel: "과거 무대 보기",
   },
   {
-    id: "TicketInfoCard",
-    englishLabel: "Ticket Info",
-    koreanLabel: "티켓 안내",
+    id: "PromoCard",
+    englishLabel: "Promo Video",
+    koreanLabel: "홍보 영상",
   },
   {
     id: "ContactUsCard",
@@ -227,7 +209,7 @@ const serviceCards: ServiceCard[] = [
 const serviceCardHrefById: Partial<Record<ServiceCard["id"], string>> = {
   EventMDCard: "/event-goods",
   HistoryCard: "/history",
-  TicketInfoCard: "/ticket-info",
+  PromoCard: "/promo",
   ContactUsCard: "/location",
   NoticeCard: "/notice",
 };

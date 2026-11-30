@@ -9,7 +9,10 @@ import {
   UseInterceptors,
 } from '@nestjs/common';
 import { ConcertContentService } from './concert-content.service.js';
-import { UpdateConcertDto } from './dto/update-concert-content.dto.js';
+import {
+  UpdateConcertDto,
+  UpdatePromoVideosDto,
+} from './dto/update-concert-content.dto.js';
 
 import { ConcertImageService } from './concert-image.service.js';
 import { ConcertImageUploadInterceptor } from './concert-image-upload.interceptor.js';
@@ -32,6 +35,12 @@ export class ConcertController {
   update(@Body() dto: UpdateConcertDto) {
     return this.content.updateConcert(dto);
   }
+  // 홍보 영상 링크 2개. 'images/:slot'과 경로가 겹치지 않는다.
+  @Put('promo-videos')
+  updatePromoVideos(@Body() dto: UpdatePromoVideosDto) {
+    return this.content.updatePromoVideos(dto);
+  }
+
   @Put('images/:slot')
   @UseInterceptors(ConcertImageUploadInterceptor)
   replaceImage(

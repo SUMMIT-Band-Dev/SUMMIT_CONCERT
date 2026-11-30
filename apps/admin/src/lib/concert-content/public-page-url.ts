@@ -3,6 +3,7 @@ export const PUBLIC_PAGE_PATHS = {
   venue: "/location",
   performanceDays: "/book",
   history: "/history",
+  promo: "/promo",
   ticket: "/ticket-info",
   notice: "/notice",
 } as const;

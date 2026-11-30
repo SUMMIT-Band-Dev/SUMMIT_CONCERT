@@ -54,6 +54,8 @@ function createService() {
     showTime: '시간',
     posterImageUrl: '/poster.png',
     posterVideoUrl: null,
+    promoVideo1Url: null,
+    promoVideo2Url: null,
     titleImageUrl: null,
     subtitleImageUrl: null,
     venueId: venueRow.id,

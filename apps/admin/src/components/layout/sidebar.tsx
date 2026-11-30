@@ -12,6 +12,7 @@ import {
   Info,
   LogOut,
   MapPin,
+  Megaphone,
   Music,
   TriangleAlert,
   Users,
@@ -32,6 +33,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   "/venue": MapPin,
   "/performance-days": CalendarDays,
   "/history": History,
+  "/promo-videos": Megaphone,
   "/notice": TriangleAlert,
 };
 
