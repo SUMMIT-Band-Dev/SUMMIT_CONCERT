@@ -7,7 +7,8 @@ import { motion, type PanInfo } from "framer-motion";
 import { useEffect, useState } from "react";
 import FadeInUp from "@/components/common/fade-in-up";
 import { normalizeImageSource } from "@/lib/image-source";
-import { parseDay } from "@/lib/line-up";
+import { parseDay, sortLineUpRows } from "@/lib/line-up";
+import type { LineUpRow } from "@/lib/fetch-line-up-and-setlist";
 import { supabase } from "@/lib/supabase";
 
 type SetlistItem = {
@@ -191,7 +192,7 @@ export default function CardCarousel() {
             continue;
           }
 
-          loadedRows = (data as Array<Record<string, unknown>>)
+          loadedRows = sortLineUpRows(data as LineUpRow[])
             .map((row) => {
               const id = typeof row.id === "number" ? row.id : Number(row.id);
               // 공백만 있는 팀명은 없는 것으로 본다(/setlist·/event-goods 빌더와 같은 기준)

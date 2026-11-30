@@ -1,8 +1,10 @@
 import { supabase } from "@/lib/supabase";
+import { sortLineUpRows, sortSetlistRows } from "@/lib/line-up";
 
 export type LineUpRow = Record<string, unknown> & {
   id?: number;
   day?: string;
+  performanceOrder?: number | null;
   team_name?: string;
   image_src?: string;
 };
@@ -10,6 +12,7 @@ export type LineUpRow = Record<string, unknown> & {
 export type SetlistRow = Record<string, unknown> & {
   id?: number;
   teamId?: number;
+  songOrder?: number | null;
   title?: string;
   singer?: string;
   album?: string;
@@ -28,7 +31,7 @@ export async function fetchLineUpRows(): Promise<LineUpRow[]> {
       .order("id", { ascending: true });
 
     if (error || !data || data.length === 0) continue;
-    return data as LineUpRow[];
+    return sortLineUpRows(data as LineUpRow[]);
   }
   return [];
 }
@@ -41,7 +44,7 @@ export async function fetchSetlistRows(): Promise<SetlistRow[]> {
       .order("id", { ascending: true });
 
     if (error || !data || data.length === 0) continue;
-    return data as SetlistRow[];
+    return sortSetlistRows(data as SetlistRow[]);
   }
   return [];
 }

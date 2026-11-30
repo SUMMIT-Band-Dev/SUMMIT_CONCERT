@@ -1,4 +1,5 @@
 import type { LineUpRow, SetlistRow } from "@/lib/fetch-line-up-and-setlist";
+import { compareSongOrder, compareTeamOrder, readOrder } from "@/lib/display-order";
 import { normalizeImageSource } from "@/lib/image-source";
 import { shrinkAlbumCoverUrl } from "@/lib/mzstatic";
 import type {
@@ -10,6 +11,34 @@ import type {
 
 // 서버(apps/api)의 DAY_PATTERN(`/^day[1-9]\d*$/`)과 같은 형식만 인정한다.
 const DAY_PATTERN = /^day([1-9]\d*)$/;
+
+/** 원본 행을 유지하며 일차·공연 순서·id 순으로 정렬한다. */
+export function sortLineUpRows(rows: LineUpRow[]): LineUpRow[] {
+  return [...rows].sort((a, b) =>
+    compareTeamOrder(
+      {
+        day: parseDay(a.day),
+        performanceOrder: readOrder(a.performanceOrder),
+        id: readOrder(a.id),
+      },
+      {
+        day: parseDay(b.day),
+        performanceOrder: readOrder(b.performanceOrder),
+        id: readOrder(b.id),
+      },
+    ),
+  );
+}
+
+/** 원본 행을 유지하며 곡 순서·id 순으로 정렬한다. */
+export function sortSetlistRows(rows: SetlistRow[]): SetlistRow[] {
+  return [...rows].sort((a, b) =>
+    compareSongOrder(
+      { songOrder: readOrder(a.songOrder), id: readOrder(a.id) },
+      { songOrder: readOrder(b.songOrder), id: readOrder(b.id) },
+    ),
+  );
+}
 
 // Line Up.day 값에서 일차를 읽는다. `dayN` 형식이 아니면 null.
 // id 범위로 일차를 추정하지 않는다 — 알 수 없는 팀은 일차 기반 화면에서 제외된다.
