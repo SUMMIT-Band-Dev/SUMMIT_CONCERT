@@ -9,6 +9,7 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: readonly NavItem[] = [
+  { href: "/team-setup", label: "팀 세팅" },
   { href: "/teams", label: "팀 관리" },
   { href: "/songs", label: "곡 관리" },
   { href: "/youtube", label: "유튜브 연결 관리" },

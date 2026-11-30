@@ -7,6 +7,7 @@ import {
   CircleUser,
   Clapperboard,
   Clock,
+  FileSpreadsheet,
   Info,
   LogOut,
   MapPin,
@@ -23,6 +24,7 @@ import { cn } from "@/lib/utils";
 
 // 메뉴 아이콘: href 로 lib/nav.ts 의 메뉴와 짝짓는다(메뉴 정의는 표현과 분리)
 const NAV_ICONS: Record<string, LucideIcon> = {
+  "/team-setup": FileSpreadsheet,
   "/teams": Users,
   "/songs": Music,
   "/youtube": Clapperboard,
