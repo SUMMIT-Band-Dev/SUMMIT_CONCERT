@@ -26,7 +26,7 @@
 
 | 단계   | 작업                                                       | 상태                                                                                   | 상세 문서                                       |
 | ------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| work06 | 팀 세팅(큐시트 엑셀 일괄 반영) + 곡 관리 보강 (어드민)    | **진행 중 (2026-11-28 착수)** — T1~T3 완료·배포(2026-12-01), T4 진행 · 단위 명세 T1~T5 직렬 진행 · PRD: `docs/specs/prd-team-setup.md` | `.claude/rules/work-06-team-setup.md`           |
+| work06 | 팀 세팅(큐시트 엑셀 일괄 반영) + 곡 관리 보강 (어드민)    | **진행 중 (2026-11-28 착수)** — T1~T4 완료·배포(2026-12-01), T5 진행 · 단위 명세 T1~T5 직렬 진행 · PRD: `docs/specs/prd-team-setup.md` | `.claude/rules/work-06-team-setup.md`           |
 | work05 | 공연 콘텐츠 관리 확장 + 유튜브 연결 관리 단순화 (어드민)  | 종료 (2026-11-30) — T1~T7 완료·배포 · PRD: `docs/specs/prd-construction.md` · 구현 명세: `docs/specs/work05-implementation.md` | `.claude/rules/history/work-05-construction.md` |
 | work01 | 리팩토링 (웹 성능 지표 개선)                               | 우선순위 1~4 완료, 5~7(정리 작업 · `@vercel/analytics` · 라우트 리네이밍) 잔여         | `.claude/rules/history/work-01-refactoring.md`  |
 | work04 | 어드민 페이지 기능 수정                                    | 종료 — 범위를 work05로 이관                                                            | `.claude/rules/history/work-04-admin.md`        |
