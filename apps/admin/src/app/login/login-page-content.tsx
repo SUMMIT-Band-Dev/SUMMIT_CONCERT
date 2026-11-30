@@ -23,20 +23,20 @@ export function LoginPageContent() {
   }, [status, nextPath, router]);
 
   return (
-    <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-auth p-4">
+    <main className="auth-backdrop flex min-h-screen flex-col items-center justify-center gap-7 p-4">
       <div className="flex items-center gap-3">
         <span
           aria-hidden="true"
-          className="flex size-10 items-center justify-center rounded-lg bg-primary text-section font-bold text-primary-foreground"
+          className="brand-mark flex size-11 items-center justify-center rounded-xl text-section font-bold text-primary-foreground"
         >
           S
         </span>
-        <span className="text-title font-semibold text-auth-foreground">{BRAND_NAME}</span>
+        <span className="text-title font-semibold tracking-tight text-auth-foreground">{BRAND_NAME}</span>
       </div>
 
-      <Card className="w-full max-w-sm">
+      <Card className="w-full max-w-sm shadow-popover ring-0 [--card-spacing:--spacing(6)]">
         <CardHeader>
-          <CardTitle className="text-section">로그인</CardTitle>
+          <CardTitle className="text-title">로그인</CardTitle>
           <CardDescription>관리자 계정으로 로그인해 주세요.</CardDescription>
         </CardHeader>
         <CardContent>
@@ -50,7 +50,7 @@ export function LoginPageContent() {
         </CardContent>
       </Card>
 
-      <p className="text-caption text-auth-muted">SUMMIT 정기공연 관리자 페이지</p>
+      <p className="text-caption tracking-wide text-auth-muted">SUMMIT 정기공연 관리자 페이지</p>
     </main>
   );
 }

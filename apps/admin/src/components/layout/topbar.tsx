@@ -18,13 +18,13 @@ interface TopbarProps {
  */
 export function Topbar({ onOpenMenu, menuButtonRef, children }: TopbarProps) {
   return (
-    <header className="sticky top-0 z-30 flex h-(--topbar-height) items-center gap-3 border-b bg-card px-(--page-padding)">
+    <header className="sticky top-0 z-30 flex h-(--topbar-height) items-center gap-3 border-b bg-card/85 px-(--page-padding) backdrop-blur-md lg:h-3 lg:border-0 lg:bg-transparent lg:backdrop-blur-none">
       <button
         ref={menuButtonRef}
         type="button"
         onClick={onOpenMenu}
         aria-label="메뉴 열기"
-        className="-ml-2 flex size-(--control-height) items-center justify-center rounded-md text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
+        className="-ml-2 flex size-(--control-height) items-center justify-center rounded-lg text-foreground transition-colors hover:bg-accent focus-visible:outline-2 focus-visible:outline-ring lg:hidden"
       >
         <Menu aria-hidden="true" className="size-5" />
       </button>

@@ -176,7 +176,7 @@ export function TeamSetupPageClient() {
       ) : null}
       {saved ? <ServerPreview preview={saved.preview} /> : null}
       {result ? (
-        <div role="status" className="grid gap-2 rounded-md border p-4">
+        <div role="status" className="grid gap-2 rounded-xl border bg-card p-5 shadow-card">
           <p>
             {result.revalidated
               ? "반영했습니다. 공개 사이트 셋리스트에 바로 보입니다."
@@ -231,7 +231,7 @@ function DeletedTeams({ preview }: { preview: TeamSetupPreviewResponse }) {
 
 function ServerPreview({ preview }: { preview: TeamSetupPreviewResponse }) {
   return (
-    <section className="grid gap-4 rounded-md border p-4">
+    <section className="grid gap-4 rounded-xl border bg-card p-5 shadow-card">
       <h2 className="text-section font-semibold">변경 미리보기</h2>
       {!preview.hasChanges ? <p>변경 사항이 없습니다.</p> : null}
       {preview.days.map((day) => (

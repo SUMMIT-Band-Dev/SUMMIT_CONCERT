@@ -34,7 +34,7 @@ export function AppShell({ username, onLogout, children }: AppShellProps) {
 
       <div className="lg:pl-(--sidebar-width)">
         <Topbar onOpenMenu={() => setDrawerOpen(true)} menuButtonRef={menuButtonRef} />
-        <main id="main-content" className="mx-auto w-full max-w-(--content-max-width) p-(--page-padding)">
+        <main id="main-content" className="mx-auto w-full max-w-(--content-max-width) p-(--page-padding) lg:pt-5">
           {children}
         </main>
       </div>

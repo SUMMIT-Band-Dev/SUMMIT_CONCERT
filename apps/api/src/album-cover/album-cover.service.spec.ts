@@ -47,7 +47,9 @@ function createHarness(options: { max?: number } = {}) {
   );
   const search = vi.fn(async () => [track]);
 
-  const prisma = { setlist: { findUnique, update } } as unknown as PrismaService;
+  const prisma = {
+    setlist: { findUnique, update },
+  } as unknown as PrismaService;
   const itunes = { search } as unknown as ItunesClient;
   const limiter = new OutboundRateLimiter(options.max ?? 15, 60_000);
 

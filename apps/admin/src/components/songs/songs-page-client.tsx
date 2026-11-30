@@ -1,17 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { ImagePlus } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/layout/page-states";
 import { SplitPanel } from "@/components/layout/split-panel";
 import { StatusBadge as Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { isExpectedSongCount } from "@/lib/songs/song-count";
+import { listTeamSongs } from "@/lib/api/songs";
 import { listTeams } from "@/lib/api/teams";
 import type { Song, Team } from "@/lib/api/types";
 import { queryKeys } from "@/lib/query-keys";
 import { formatDayLabel, groupTeamsByDay } from "@/lib/teams/group-by-day";
 import { cn } from "@/lib/utils";
+import { AlbumCoverAutoFillDialog } from "./album-cover-auto-fill-dialog";
 import { AlbumCoverDialog } from "./album-cover-dialog";
 import { SongFormDialog } from "./song-form-dialog";
 import { SongTable } from "./song-table";
@@ -25,6 +29,7 @@ export function SongsPageClient() {
   const [createOpen, setCreateOpen] = useState(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
   const [coverSong, setCoverSong] = useState<Song | null>(null);
+  const [autoFillOpen, setAutoFillOpen] = useState(false);
 
   const teamsQuery = useQuery({
     queryKey: queryKeys.teams,
@@ -34,9 +39,35 @@ export function SongsPageClient() {
   const teams = teamsQuery.data ?? [];
   const selectedTeam = teams.find((team) => team.id === selectedTeamId) ?? null;
 
+  // 오른쪽 곡 표와 같은 쿼리 키라 추가 요청 없이 캐시를 함께 쓴다. 자동 채우기 대상(커버가 없는 곡)을 세는 데 쓴다
+  const songQueries = useQueries({
+    queries: teams.map((team) => ({
+      queryKey: queryKeys.teamSongs(team.id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listTeamSongs(team.id, { signal }),
+    })),
+  });
+  const songsLoading = teamsQuery.isSuccess && songQueries.some((query) => query.isPending);
+  const withoutCover = songQueries.flatMap((query) => query.data ?? []).filter((song) => !song.albumCoverUrl?.trim());
+
   return (
     <>
-      <PageHeader title="곡 관리" description="팀을 선택해 해당 팀의 곡을 등록·수정·삭제하고, 순서와 앨범 커버를 설정합니다." />
+      <PageHeader
+        title="곡 관리"
+        actions={
+          teamsQuery.isSuccess && teams.length > 0 ? (
+            songsLoading ? (
+              <span className="text-small text-muted-foreground">곡을 불러오는 중…</span>
+            ) : withoutCover.length > 0 ? (
+              <Button type="button" variant="outline" onClick={() => setAutoFillOpen(true)}>
+                <ImagePlus aria-hidden="true" />
+                앨범 커버 자동 채우기 ({withoutCover.length}곡)
+              </Button>
+            ) : (
+              <span className="text-small text-muted-foreground">모든 곡에 앨범 커버가 있습니다.</span>
+            )
+          ) : undefined
+        }
+        description="팀을 선택해 해당 팀의 곡을 등록·수정·삭제하고, 순서와 앨범 커버를 설정합니다." />
 
       {teamsQuery.isPending ? <LoadingState /> : null}
       {teamsQuery.isError ? <ErrorState error={teamsQuery.error} onRetry={() => teamsQuery.refetch()} /> : null}
@@ -86,6 +117,8 @@ export function SongsPageClient() {
           />
         )
       ) : null}
+
+      {autoFillOpen ? <AlbumCoverAutoFillDialog songs={withoutCover} onOpenChange={setAutoFillOpen} /> : null}
 
       {selectedTeam ? (
         <>

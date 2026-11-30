@@ -145,7 +145,7 @@ function InfoSectionsForm({
           <p className="text-body text-muted-foreground">{"등록된 안내가 없습니다. '섹션 추가'로 시작하세요."}</p>
         ) : null}
         {sections.fields.map((section, index) => (
-          <div key={section.id} className="grid gap-4 rounded-lg border p-4">
+          <div key={section.id} className="grid gap-4 rounded-xl border bg-card p-5 shadow-card">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-medium">섹션 {index + 1}</h3>
               <div className="flex gap-2">

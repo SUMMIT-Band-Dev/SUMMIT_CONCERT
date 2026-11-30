@@ -8,13 +8,19 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { mapRecordNotFound } from '../common/prisma-error.js';
 import { SONG_NOT_FOUND_MESSAGE } from '../songs/songs.constants.js';
-import { toSongResponse, type SongResponse } from '../songs/dto/song-response.js';
+import {
+  toSongResponse,
+  type SongResponse,
+} from '../songs/dto/song-response.js';
 import {
   ALBUM_COVER_TIMEOUT_MESSAGE,
   ALBUM_COVER_UPSTREAM_MESSAGE,
 } from './album-cover.constants.js';
 import { assertAlbumCoverUrl } from './album-cover-url.js';
-import { buildSearchTerm, toAlbumCoverCandidates } from './album-cover.mapper.js';
+import {
+  buildSearchTerm,
+  toAlbumCoverCandidates,
+} from './album-cover.mapper.js';
 import {
   ITUNES_CLIENT,
   ItunesTimeoutError,

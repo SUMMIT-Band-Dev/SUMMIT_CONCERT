@@ -43,7 +43,7 @@ export function MobileDrawer({ open, onOpenChange, username, onLogout, returnFoc
           />
           <DialogPrimitive.Close
             aria-label="메뉴 닫기"
-            className="absolute right-2 top-3.5 flex size-8 items-center justify-center rounded-md text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-active-foreground focus-visible:outline-2 focus-visible:outline-sidebar-indicator"
+            className="absolute right-3 top-3 flex size-8 items-center justify-center rounded-lg text-sidebar-muted transition-colors hover:bg-sidebar-hover hover:text-sidebar-active-foreground focus-visible:outline-2 focus-visible:outline-sidebar-indicator"
           >
             <X aria-hidden="true" className="size-[18px]" />
           </DialogPrimitive.Close>
