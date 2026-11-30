@@ -69,14 +69,32 @@ function readId(value: unknown, queryName: string): bigint {
   throw new ConcertContentError(queryName);
 }
 
+// 포스터 동영상은 홈의 보조 요소(재생되지 않으면 이미지가 보인다)라 공연 기본 정보와 따로 조회하고,
+// 실패하면(예: 컬럼이 아직 없는 DB) 없는 것으로 본다. 본 조회에 섞으면 컬럼이 없는 동안 모든 페이지의 빌드가 막힌다.
+const getPosterVideoUrl = cache(async (): Promise<string | null> => {
+  const queryName = "getPosterVideoUrl";
+  try {
+    const client = createContentClient(["concert"]);
+    const { data, error } = await client.from("Concert").select("posterVideoUrl").eq("id", 1).single();
+    if (error) throw new ConcertContentError(queryName);
+    return readOptionalString(readRow(data, queryName).posterVideoUrl, queryName);
+  } catch {
+    console.warn("[concert-content] 포스터 동영상 주소를 불러오지 못해 이미지로 대체합니다.");
+    return null;
+  }
+});
+
 export const getConcert = cache(async (): Promise<ConcertContent> => {
   const queryName = "getConcert";
   const client = createContentClient(["concert"]);
-  const { data, error } = await client
-    .from("Concert")
-    .select("titleKo, titleEn, subtitle, startDate, endDate, showTime, posterImageUrl, posterVideoUrl")
-    .eq("id", 1)
-    .single();
+  const [{ data, error }, posterVideoUrl] = await Promise.all([
+    client
+      .from("Concert")
+      .select("titleKo, titleEn, subtitle, startDate, endDate, showTime, posterImageUrl")
+      .eq("id", 1)
+      .single(),
+    getPosterVideoUrl(),
+  ]);
   if (error) throw new ConcertContentError(queryName);
   const row = readRow(data, queryName);
   return {
@@ -87,7 +105,7 @@ export const getConcert = cache(async (): Promise<ConcertContent> => {
     endDate: readDate(row.endDate, queryName),
     showTime: readString(row.showTime, queryName),
     posterImageUrl: readOptionalString(row.posterImageUrl, queryName),
-    posterVideoUrl: readOptionalString(row.posterVideoUrl, queryName),
+    posterVideoUrl,
   };
 });
 
