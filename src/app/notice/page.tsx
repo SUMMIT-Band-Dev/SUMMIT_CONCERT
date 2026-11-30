@@ -1,6 +1,6 @@
 import { getConcert, getInfoSections } from "@/lib/concert-content";
-import Image from "next/image";
 import FadeInUp from "@/components/common/fade-in-up";
+import PosterBackground from "@/components/common/poster-background";
 import SiteHeader from "@/components/layout/site-header";
 
 export default async function NoticePage() {
@@ -11,16 +11,7 @@ export default async function NoticePage() {
 
       <main className="relative isolate min-h-screen overflow-hidden pt-16 md:pt-21 lg:pt-25.5">
         <div className="pointer-events-none absolute inset-0 z-0">
-          {concert.posterImageUrl ? (
-            <Image
-              src={concert.posterImageUrl}
-              alt="관람 유의사항 배경"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          ) : null}
+          <PosterBackground imageUrl={concert.posterImageUrl} videoUrl={concert.posterVideoUrl} alt="관람 유의사항 배경" />
           <div className="absolute inset-0 bg-[#0e132d]/70" />
         </div>
 

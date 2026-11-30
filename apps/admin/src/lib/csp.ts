@@ -38,6 +38,12 @@ export interface CspOptions {
 export const ALBUM_COVER_IMAGE_ORIGIN = "https://is1-ssl.mzstatic.com";
 
 /**
+ * 유튜브 썸네일 오리진. 과거 무대 보기에서 재생목록 대표 이미지와 영상 썸네일을 보여 줄 때만 쓴다.
+ * 서버가 저장하는 주소는 https인 썸네일 URL뿐이다(apps/api youtube-playlist.client.ts). 와일드카드가 아니라 이 호스트 하나만 연다.
+ */
+export const YOUTUBE_THUMBNAIL_ORIGIN = "https://i.ytimg.com";
+
+/**
  * 2026-10-25 공개 사이트 /location의 performance.getEntriesByType("resource") 실측:
  * oapi는 SDK·인증 script, nrbe는 JSONP script·지도 타일 img, ssl은 마커·로고·커서 img다.
  * nelo의 connect는 네이버 지도 SDK 로그 수집용이다. 공격자가 응답을 읽을 수 없는 네이버
@@ -93,6 +99,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
     "data:",
     "blob:",
     ALBUM_COVER_IMAGE_ORIGIN,
+    YOUTUBE_THUMBNAIL_ORIGIN,
     ...NAVER_MAP_ORIGINS.img,
     ...(siteOrigin ? [siteOrigin] : []),
     ...(storageOrigin ? [storageOrigin] : []),
