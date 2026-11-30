@@ -6,5 +6,6 @@ export const CONTENT_TAGS = [
   'ticket',
   'info-sections',
   'lineup',
+  'history',
 ] as const;
 export type ContentTag = (typeof CONTENT_TAGS)[number];

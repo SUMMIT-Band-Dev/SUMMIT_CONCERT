@@ -10,6 +10,7 @@ import { TeamsModule } from './teams/teams.module.js';
 import { YoutubeModule } from './youtube/youtube.module.js';
 import { ConcertContentModule } from './concert-content/concert-content.module.js';
 import { TeamSetupModule } from './team-setup/team-setup.module.js';
+import { HistoryModule } from './history/history.module.js';
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { TeamSetupModule } from './team-setup/team-setup.module.js';
     YoutubeModule,
     ConcertContentModule,
     TeamSetupModule,
+    HistoryModule,
   ],
 })
 export class AppModule {}

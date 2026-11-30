@@ -20,26 +20,26 @@ export class ConcertContentError extends Error {
   }
 }
 
-function isRow(value: unknown): value is Record<string, unknown> {
+export function isRow(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-function readRow(value: unknown, queryName: string): Record<string, unknown> {
+export function readRow(value: unknown, queryName: string): Record<string, unknown> {
   if (!isRow(value)) throw new ConcertContentError(queryName);
   return value;
 }
 
-function readRows(value: unknown, queryName: string): Record<string, unknown>[] {
+export function readRows(value: unknown, queryName: string): Record<string, unknown>[] {
   if (!Array.isArray(value)) throw new ConcertContentError(queryName);
   return value.map((row: unknown) => readRow(row, queryName));
 }
 
-function readString(value: unknown, queryName: string): string {
+export function readString(value: unknown, queryName: string): string {
   if (typeof value !== "string") throw new ConcertContentError(queryName);
   return value;
 }
 
-function readOptionalString(value: unknown, queryName: string): string | null {
+export function readOptionalString(value: unknown, queryName: string): string | null {
   if (value === null) return null;
   const text = readString(value, queryName);
   return text.trim() ? text : null;
@@ -51,7 +51,7 @@ function readDate(value: unknown, queryName: string): string {
   return date;
 }
 
-function readNumber(value: unknown, queryName: string): number {
+export function readNumber(value: unknown, queryName: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) throw new ConcertContentError(queryName);
   return value;
 }
@@ -63,7 +63,7 @@ function readCoordinate(value: unknown, queryName: string): number {
   return coordinate;
 }
 
-function readId(value: unknown, queryName: string): bigint {
+export function readId(value: unknown, queryName: string): bigint {
   if (typeof value === "number" && Number.isSafeInteger(value)) return BigInt(value);
   if (typeof value === "string" && /^\d+$/.test(value)) return BigInt(value);
   throw new ConcertContentError(queryName);

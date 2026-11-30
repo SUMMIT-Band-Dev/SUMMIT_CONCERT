@@ -140,7 +140,7 @@ export class HttpYoutubeSearchClient implements YoutubeSearchClient {
  * reason은 구글이 정의한 닫힌 집합의 식별자라 우리 입력이 반사될 여지가 없다.
  * 본문의 `message`는 요청 정보를 담을 수 있어 쓰지 않는다.
  */
-async function readErrorReason(response: Response): Promise<string | null> {
+export async function readErrorReason(response: Response): Promise<string | null> {
   try {
     const body = (await response.json()) as {
       error?: { errors?: Array<{ reason?: unknown }> };

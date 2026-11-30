@@ -1,7 +1,8 @@
 export const PUBLIC_PAGE_PATHS = {
   concert: "/",
   venue: "/location",
-  performanceDays: "/time-table",
+  performanceDays: "/book",
+  history: "/history",
   ticket: "/ticket-info",
   notice: "/notice",
 } as const;

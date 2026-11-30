@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ALBUM_COVER_IMAGE_ORIGIN,
+  YOUTUBE_THUMBNAIL_ORIGIN,
   DEFAULT_SUPABASE_STORAGE_ORIGIN,
   NAVER_MAP_ORIGINS,
   buildContentSecurityPolicy,
@@ -105,8 +106,12 @@ describe("buildContentSecurityPolicy", () => {
     expect(directive(csp, "connect-src")).not.toContain(ALBUM_COVER_IMAGE_ORIGIN);
   });
 
-  it("사용하지 않는 유튜브 썸네일 오리진을 허용하지 않는다", () => {
-    expect(directive(buildContentSecurityPolicy(prod), "img-src")).not.toContain("https://i.ytimg.com");
+  it("유튜브 썸네일 오리진은 img-src에만, 정확히 그 호스트 하나만 열린다 (과거 무대 보기)", () => {
+    const csp = buildContentSecurityPolicy(prod);
+    expect(directive(csp, "img-src")).toContain(YOUTUBE_THUMBNAIL_ORIGIN);
+    expect(directive(csp, "connect-src")).not.toContain(YOUTUBE_THUMBNAIL_ORIGIN);
+    expect(directive(csp, "media-src")).not.toContain(YOUTUBE_THUMBNAIL_ORIGIN);
+    expect(csp).not.toContain("*.ytimg.com");
   });
 
   it("값이 없거나 잘못되면 그 오리진을 넣지 않는다", () => {
@@ -117,7 +122,7 @@ describe("buildContentSecurityPolicy", () => {
       isDev: false,
     });
     expect(directive(csp, "connect-src")).toEqual(["'self'", ...NAVER_MAP_ORIGINS.connect]);
-    expect(directive(csp, "img-src")).toEqual(["'self'", "data:", "blob:", ALBUM_COVER_IMAGE_ORIGIN, ...NAVER_MAP_ORIGINS.img]);
+    expect(directive(csp, "img-src")).toEqual(["'self'", "data:", "blob:", ALBUM_COVER_IMAGE_ORIGIN, YOUTUBE_THUMBNAIL_ORIGIN, ...NAVER_MAP_ORIGINS.img]);
   });
 
   it("프레임·플러그인·base·form을 막는다", () => {

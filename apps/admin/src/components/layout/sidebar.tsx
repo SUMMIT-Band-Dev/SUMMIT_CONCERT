@@ -6,6 +6,7 @@ import {
   CalendarDays,
   CircleUser,
   Clapperboard,
+  History,
   Clock,
   FileSpreadsheet,
   Info,
@@ -30,6 +31,7 @@ const NAV_ICONS: Record<string, LucideIcon> = {
   "/concert": Info,
   "/venue": MapPin,
   "/performance-days": CalendarDays,
+  "/history": History,
   "/notice": TriangleAlert,
 };
 

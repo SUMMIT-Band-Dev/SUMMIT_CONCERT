@@ -1,5 +1,5 @@
 // apps/api/src/revalidation/content-tags.ts와 같은 값과 순서를 유지한다.
-export const CONTENT_TAGS = ["concert", "venue", "performance-days", "ticket", "info-sections", "lineup"] as const;
+export const CONTENT_TAGS = ["concert", "venue", "performance-days", "ticket", "info-sections", "lineup", "history"] as const;
 export type ContentTag = (typeof CONTENT_TAGS)[number];
 
 export function parseRevalidateTags(body: unknown): ContentTag[] | null {

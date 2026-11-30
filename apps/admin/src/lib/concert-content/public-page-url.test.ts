@@ -8,7 +8,8 @@ describe("공개 페이지 주소", () => {
     expect(PUBLIC_PAGE_PATHS).toEqual({
       concert: "/",
       venue: "/location",
-      performanceDays: "/time-table",
+      performanceDays: "/book",
+      history: "/history",
       ticket: "/ticket-info",
       notice: "/notice",
     });

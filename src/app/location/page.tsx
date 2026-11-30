@@ -1,7 +1,7 @@
 import { getConcert, getVenue } from "@/lib/concert-content";
-import Image from "next/image";
 import Link from "next/link";
 import FadeInUp from "@/components/common/fade-in-up";
+import PosterBackground from "@/components/common/poster-background";
 import NaverMap from "@/components/common/naver-map";
 import SiteHeader from "@/components/layout/site-header";
 
@@ -13,16 +13,7 @@ export default async function LocationPage() {
 
       <main className="relative isolate min-h-screen overflow-hidden pt-16 md:pt-21 lg:pt-25.5">
         <div className="pointer-events-none absolute inset-0 z-0">
-          {concert.posterImageUrl ? (
-            <Image
-              src={concert.posterImageUrl}
-              alt="오시는 길 배경"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center"
-            />
-          ) : null}
+          <PosterBackground imageUrl={concert.posterImageUrl} videoUrl={concert.posterVideoUrl} alt="오시는 길 배경" />
           <div className="absolute inset-0 bg-[#121738]/58" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_26%_74%,rgba(255,170,196,0.22),transparent_46%),radial-gradient(circle_at_74%_24%,rgba(153,193,255,0.2),transparent_48%)]" />
         </div>

@@ -4,7 +4,7 @@ import FadeInUp from "@/components/common/fade-in-up";
 
 type ServiceCard = {
   id:
-    | "TimeTableCard"
+    | "HistoryCard"
     | "NoticeCard"
     | "ContactUsCard"
     | "EventMDCard"
@@ -66,7 +66,8 @@ function StageInfoIcon({ className }: IconProps) {
   );
 }
 
-function TimeTableIcon({ className }: IconProps) {
+// 과거 무대 보기: 영상 재생 화면 모양
+function HistoryIcon({ className }: IconProps) {
   return (
     <svg
       aria-hidden
@@ -74,13 +75,11 @@ function TimeTableIcon({ className }: IconProps) {
       className={className}
       fill="currentColor"
     >
-      <rect x="5" y="7" width="22" height="20" rx="3.5" />
-      <rect x="5" y="12" width="22" height="2.5" fill="rgba(0,0,0,0.28)" />
-      <rect x="9" y="4.5" width="2.2" height="5" rx="1.1" />
-      <rect x="20.8" y="4.5" width="2.2" height="5" rx="1.1" />
-      <circle cx="11.5" cy="19" r="1.25" fill="rgba(0,0,0,0.34)" />
-      <circle cx="16" cy="19" r="1.25" fill="rgba(0,0,0,0.34)" />
-      <circle cx="20.5" cy="19" r="1.25" fill="rgba(0,0,0,0.34)" />
+      <rect x="4.5" y="7" width="23" height="18" rx="4" />
+      <path
+        d="M13.2 12.2v7.6a.8.8 0 0 0 1.2.7l6.3-3.8a.8.8 0 0 0 0-1.4l-6.3-3.8a.8.8 0 0 0-1.2.7z"
+        fill="rgba(0,0,0,0.34)"
+      />
     </svg>
   );
 }
@@ -185,9 +184,9 @@ const serviceCardIconClassName =
 // 카드 id별 아이콘을 객체로 매핑해 switch 없이 조회한다.
 const serviceCardIconById: Record<ServiceCard["id"], ComponentType<IconProps>> = {
   StageInfoCard: StageInfoIcon,
-  TimeTableCard: TimeTableIcon,
-  TicketInfoCard: TicketInfoIcon,
   EventMDCard: SetlistFullIcon,
+  HistoryCard: HistoryIcon,
+  TicketInfoCard: TicketInfoIcon,
   ContactUsCard: ContactUsIcon,
   NoticeCard: NoticeIcon,
 };
@@ -199,19 +198,19 @@ const serviceCards: ServiceCard[] = [
     koreanLabel: "공연장 안내",
   },
   {
-    id: "TimeTableCard",
-    englishLabel: "Time Table",
-    koreanLabel: "타임 테이블",
+    id: "EventMDCard",
+    englishLabel: "Full Setlist",
+    koreanLabel: "셋리스트 전체 보기",
+  },
+  {
+    id: "HistoryCard",
+    englishLabel: "History",
+    koreanLabel: "과거 무대 보기",
   },
   {
     id: "TicketInfoCard",
     englishLabel: "Ticket Info",
     koreanLabel: "티켓 안내",
-  },
-  {
-    id: "EventMDCard",
-    englishLabel: "Full Setlist",
-    koreanLabel: "셋리스트 전체 보기",
   },
   {
     id: "ContactUsCard",
@@ -226,9 +225,9 @@ const serviceCards: ServiceCard[] = [
 ];
 
 const serviceCardHrefById: Partial<Record<ServiceCard["id"], string>> = {
-  TimeTableCard: "/time-table",
-  TicketInfoCard: "/ticket-info",
   EventMDCard: "/event-goods",
+  HistoryCard: "/history",
+  TicketInfoCard: "/ticket-info",
   ContactUsCard: "/location",
   NoticeCard: "/notice",
 };

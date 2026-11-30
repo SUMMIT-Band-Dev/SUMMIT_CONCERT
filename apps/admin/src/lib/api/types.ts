@@ -116,3 +116,29 @@ export interface Venue {
 
 /** 미러링: apps/api/src/geocoding/geocoding.service.ts `geocode` 응답 */
 export type GeocodeResult = { latitude: number; longitude: number; roadAddress: string };
+
+/** 미러링: apps/api/src/history/history.service.ts `PlaylistVideoResponse` */
+export interface PlaylistVideo {
+  id: string;
+  youtubeVideoId: string;
+  title: string;
+  channelTitle: string | null;
+  thumbnailUrl: string | null;
+  durationSeconds: number | null;
+  position: number;
+}
+
+/** 미러링: apps/api/src/history/history.service.ts `PlaylistResponse`. 목록에서는 videos가 null이다 */
+export interface HistoryPlaylist {
+  id: string;
+  youtubePlaylistId: string;
+  youtubeUrl: string;
+  title: string;
+  thumbnailUrl: string | null;
+  videoCount: number;
+  syncedAt: string;
+  updatedAt: string;
+  videos: PlaylistVideo[] | null;
+  /** 저장 결과에 덧붙일 안내(예: 영상이 많아 일부만 저장). 없으면 null */
+  notice: string | null;
+}
