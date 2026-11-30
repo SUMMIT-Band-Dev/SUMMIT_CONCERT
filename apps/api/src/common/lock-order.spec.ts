@@ -15,6 +15,9 @@ describe('LOCK_ORDER', () => {
     const paths: Array<[string, Array<(typeof LOCK_ORDER)[number]>]> = [
       ['곡 등록', ['Line Up', 'Setlist']],
       ['곡 수정', ['Line Up', 'Setlist']],
+      ['곡 삭제', ['Line Up', 'Setlist']],
+      ['곡 재정렬', ['Line Up', 'Setlist']],
+      ['팀 세팅 반영', ['Line Up', 'Setlist']],
       ['F025 URL 저장', ['Setlist']],
       ['F025 연결 해제', ['Setlist']],
     ];
