@@ -1,7 +1,7 @@
 import { getConcert, getPerformanceDays, getLineupByDay } from "@/lib/concert-content";
 import { splitLineupNames } from "@/lib/concert-content-format";
-import Image from "next/image";
 import FadeInUp from "@/components/common/fade-in-up";
+import PosterBackground from "@/components/common/poster-background";
 import SiteHeader from "@/components/layout/site-header";
 
 export default async function BookPage() {
@@ -12,16 +12,7 @@ export default async function BookPage() {
 
       <main className="relative min-h-screen overflow-hidden pt-16 md:pt-21 lg:pt-25.5">
         <div className="pointer-events-none absolute inset-0 z-0">
-          {concert.posterImageUrl ? (
-            <Image
-              src={concert.posterImageUrl}
-              alt="예매 페이지 배경"
-              fill
-              priority
-              sizes="100vw"
-              className="object-cover object-center opacity-90"
-            />
-          ) : null}
+          <PosterBackground imageUrl={concert.posterImageUrl} videoUrl={concert.posterVideoUrl} alt="예매 페이지 배경" opacity={0.9} />
           <div className="absolute inset-0 bg-[#090b1f]/55" />
           <div className="absolute inset-x-0 bottom-0 h-[48vh] bg-linear-to-b from-transparent via-black/60 to-black/85" />
         </div>
