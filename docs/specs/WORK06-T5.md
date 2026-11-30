@@ -1,6 +1,6 @@
 ---
 spec_id: WORK06-T5
-revision: 0
+revision: 1
 ---
 
 # WORK06-T5 — 팀 세팅 화면 (큐시트 파싱 · 미리보기 · 반영)
@@ -29,6 +29,7 @@ revision: 0
   - `read-excel-file/browser`는 Web Worker를 쓰고, **`read-excel-file/universal`은 Worker 없이** `ArrayBuffer`를 받는다. 둘의 결과는 같다 (Node 진입점과 JSON 비교로 확인)
   - **시트 숨김 여부를 알려 주지 않는다.** 그래서 이 명세는 PRD 4.1의 "보이는 시트"를 "모든 시트"로 바꾼다 (샘플 두 시트는 모두 보임)
   - 샘플 구조: 헤더 6행(순서 A열·팀명 C열·곡명 D열, 13열). 병합된 팀 칸은 **첫 행에만 값**이 있고 나머지는 `null`. 순서는 숫자(0팀 예시는 `0`), 인터미션 행은 순서 칸이 문자열 `인터미션`이고 곡 칸은 `null`. 팀 칸은 `"N팀\n팀이름"` (줄바꿈 LF, 팀이름에 공백 포함 사례 있음). 1일차 7팀 중 4팀은 곡 칸이 모두 비어 있다(미작성). 곡 칸 하나는 ` - ` 앞이 공백 두 칸이다
+- r1 보완 (2026-12-01, Codex 판정): 미리보기 응답의 `deleteTeams`에는 팀명·일차·곡 수만 있고 곡 상세는 유지 팀의 `deleteSongs`에만 있다. r0의 "삭제될 곡 전체 목록" 요구를 응답 범위로 줄였다 (API 변경 금지 유지, 추가 조회 없음)
 - 반영(`apply`)은 운영 DB에서 아직 한 번도 실행되지 않았다. 이 화면의 첫 반영이 첫 실행이고, 지난 학기 15팀·64곡이 삭제된다 (PRD 10절)
 
 ## 범위
@@ -130,7 +131,10 @@ export function slotBadge(team: ParsedTeam): { text: string; warning: boolean };
   5. **서버 미리보기 표시**: 팀마다 `생성`/`갱신` 배지, 곡마다 `유지`/`추가`, 팀의 `deleteSongs`는 "삭제 예정"으로 취소선, `songsUnwritten` 팀은 "곡 미작성 — 기존 곡 유지"(갱신 팀) 표시, `deleteTeams`는 "삭제 예정 팀" 목록(팀명 · 일차(없으면 "미배정") · N곡), `warnings`의 `message` 목록. `hasChanges`가 `false`면 "변경 사항이 없습니다."를 보여 주고 반영 버튼을 비활성화한다
   6. **반영** 버튼(서버 미리보기가 있고 `hasChanges`일 때만 활성) → `ConfirmDialog`
      - 제목 "팀 세팅 반영", 설명 "아래 내용이 실제 팀 관리·곡 관리 데이터에 반영됩니다. 삭제한 팀·곡과 그 유튜브 링크·앨범 커버는 되돌릴 수 없습니다."
-     - 본문: 생성·갱신 팀 수, 추가·유지 곡 수, **삭제될 팀 목록과 삭제될 곡 목록(팀명 · 가수 - 제목)** 전체
+     - 본문: 생성·갱신 팀 수, 추가·유지 곡 수, 삭제될 곡 총수(`deleteSongIds.length`), 그리고 아래 두 목록 (모두 미리보기 응답만으로 만든다. 곡을 따로 조회하지 않는다)
+       - **삭제될 팀**: `deleteTeams` 전체를 `팀명 · 일차(없으면 "미배정") · 소속 곡 N곡 함께 삭제`로. 삭제 팀의 곡은 제목을 나열하지 않는다 (응답에 곡 상세가 없고, 팀과 함께 전부 지워진다)
+       - **유지 팀에서 삭제될 곡**: 각 팀의 `deleteSongs`를 `팀명 · 가수 - 제목`으로 (`songsUnwritten` 팀은 비어 있다)
+     - 삭제 대상의 정확성은 서버가 보장한다: 반영 요청의 삭제 id 집합(미리보기의 `deleteTeamIds`·`deleteSongIds`)이 서버가 다시 계산한 값과 다르면 409로 거부된다
      - `confirmLabel` "반영", 삭제 대상이 하나라도 있으면 `destructive`
      - 확인 → 보관한 본문 + `expectedDeleteTeamIds: preview.deleteTeamIds`, `expectedDeleteSongIds: preview.deleteSongIds`로 `applyTeamSetup`
   7. **반영 성공**: 대화상자를 닫고, `queryClient.invalidateQueries({ queryKey: queryKeys.teams })`(접두사 일치 — 팀 목록과 모든 팀별 곡 목록), 서버 미리보기를 지우고, 결과 요약(`summary`의 여섯 숫자)과 공개 사이트 안내를 `role="status"`로 보여 준다. 안내는 `revalidated`가 `true`면 "반영했습니다. 공개 사이트 셋리스트에 바로 보입니다.", `false`면 "반영했습니다. 예매하기의 출연진 표시는 최대 1시간 늦게 바뀔 수 있습니다."
@@ -150,7 +154,7 @@ export function slotBadge(team: ParsedTeam): { text: string; warning: boolean };
 - AC-08 `applyErrorMessages`가 `timeout`·`network`이면 결과 확인 안내 문장 하나, 그 밖의 `ApiError`면 `messages`, 그 밖이면 기본 문장을 돌려준다. 테스트가 있다
 - AC-09 `previewTeamSetup`·`applyTeamSetup`이 `POST /team-setup/preview`·`/team-setup/apply`로 본문을 그대로 보내고, `applyTeamSetup`만 `timeoutMs: 60_000`을 넘기며, `src/lib/api/team-setup.test.ts`가 `apiRequest` 모킹으로 경로·메서드·본문·타임아웃·오류 전달을 확인한다 (`songs.test.ts`와 같은 방식)
 - AC-10 `NAV_ITEMS`의 첫 항목이 `{ href: "/team-setup", label: "팀 세팅" }`(그룹 없음)이고 `nav.test.ts`가 새 순서를 고정하며, `sidebar.tsx`의 `NAV_ICONS`에 `"/team-setup"`이 있다
-- AC-11 `/team-setup` 페이지가 "화면" 절의 흐름대로 동작한다 — 파싱 오류가 있으면 미리보기·반영 버튼 비활성, 바꾸기 후 서버 미리보기 지움, 반영은 서버 미리보기가 있고 `hasChanges`일 때만, 확인 대화상자에 삭제될 팀·곡 전체 목록, 반영 요청 본문은 미리보기에 보낸 본문 + 미리보기의 삭제 id, 성공 시 `queryKeys.teams` 접두사 무효화와 결과·재검증 안내, 실패 시 대화상자 유지와 `applyErrorMessages` 표시
+- AC-11 `/team-setup` 페이지가 "화면" 절의 흐름대로 동작한다 — 파싱 오류가 있으면 미리보기·반영 버튼 비활성, 바꾸기 후 서버 미리보기 지움, 반영은 서버 미리보기가 있고 `hasChanges`일 때만, 확인 대화상자에 삭제될 팀(`deleteTeams` 전체: 팀명·일차·곡 수)과 유지 팀에서 삭제될 곡(각 팀 `deleteSongs`: 팀명·가수·제목) 목록과 삭제 곡 총수(미리보기 응답 밖의 곡 조회 없음), 반영 요청 본문은 미리보기에 보낸 본문 + 미리보기의 삭제 id, 성공 시 `queryKeys.teams` 접두사 무효화와 결과·재검증 안내, 실패 시 대화상자 유지와 `applyErrorMessages` 표시
 - AC-12 `apps/admin/src/` 아래에 `dangerouslySetInnerHTML`이 새로 생기지 않았다
 - AC-13 `origin/develop` 대비 변경 파일이 `apps/admin/` 아래(`src/`·`package.json`·`package-lock.json`)에만 있고, `apps/admin/next.config.ts`·`src/lib/csp.ts`는 바뀌지 않았다
 - AC-14 `apps/admin`에서 `npm run lint`·`npm run build`·`npm run typecheck`·`npm test`가 통과한다
