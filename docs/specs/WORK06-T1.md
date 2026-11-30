@@ -1,6 +1,6 @@
 ---
 spec_id: WORK06-T1
-revision: 0
+revision: 1
 ---
 
 # WORK06-T1 — 곡 순서 컬럼 + 곡 삭제·재정렬 API
@@ -13,6 +13,7 @@ revision: 0
 - 어드민 곡 관리 화면이 팀별 곡 수(4·6곡)를 보여 주려면 팀 목록에 곡 수가 필요하다
 - 운영 DB 현황 (2026-11-28 조회): `Setlist` 64행, `teamId`가 NULL인 행 0건. anon 롤은 `Setlist`에 **테이블 단위** SELECT 권한이 있어 새 컬럼도 별도 GRANT 없이 공개 사이트에서 읽힌다
 - 운영 DB의 `_prisma_migrations`에 **WORK05-T7의 `20261027120000_drop_youtube_review_objects`가 아직 없다** (미적용). `migrate deploy`는 대기 중인 마이그레이션을 순서대로 모두 적용하므로 배포 순서에 반영한다 ("배포 순서" 절)
+- **r1 보완 (2026-11-30)**: r0 구현 중 `apps/api/src/youtube/youtube-url.service.spec.ts`가 실패했다. `YoutubeUrlService`도 `toSongResponse`를 쓰는데, 테스트의 Prisma mock 반환값에 `songOrder`가 없어 결과에 `songOrder: undefined`가 생기고 기대값(`toStrictEqual`)과 키가 달라진다. 운영 코드는 문제없다(실제 `update`는 전체 행을 반환). 이 파일이 r0의 허용 경로(AC-16) 밖이라 범위에 추가한다. 함께 테스트 계획의 타임아웃 처리 절차를 구체화한다
 
 ## 범위
 
@@ -24,6 +25,7 @@ revision: 0
 - 엔드포인트 `DELETE /songs/:id`, `PATCH /teams/:teamId/songs/reorder`
 - 응답: `SongResponse.songOrder`, `GET /teams` 항목의 `songCount`
 - 위 변경의 단위 테스트, `apps/api/README.md`의 엔드포인트 표
+- `toSongResponse`를 쓰는 기존 테스트의 픽스처 보정: `apps/api/src/youtube/youtube-url.service.spec.ts`의 mock 반환값과 기대값에 `songOrder: null`을 더한다. **이 파일의 그 밖의 내용과 `apps/api/src/youtube/`의 운영 코드는 바꾸지 않는다**
 
 **제외**
 
@@ -139,7 +141,7 @@ WHERE s.id = ranked.id;
 - AC-13 `cors.ts`·`cors.spec.ts`·`lock-order.ts`·`lock-order.spec.ts`가 바뀌지 않았고, `SongsService`의 생성자가 `PrismaService`만 받는다
 - AC-14 `apps/api`에서 `npm run build`·`npm run typecheck`·`npm run lint`·`npm test`가 통과한다
 - AC-15 [manual] 구현 PR 머지 후 사용자가 "배포 순서" 절대로 운영 DB에 `npx prisma migrate deploy`를 적용하고 확인 SQL 결과가 기대값과 같으며, API 재배포 후 곡 삭제·재정렬이 동작한다 (머지 전 조건이 아니다)
-- AC-16 `origin/develop` 대비 변경 파일이 `apps/api/prisma/`, `apps/api/src/songs/`, `apps/api/src/teams/`, `apps/api/README.md` 아래에만 있다
+- AC-16 `origin/develop` 대비 변경 파일이 `apps/api/prisma/`, `apps/api/src/songs/`, `apps/api/src/teams/` 아래와 `apps/api/README.md`, `apps/api/src/youtube/youtube-url.service.spec.ts`에만 있다
 
 ## 테스트 계획
 
@@ -161,7 +163,9 @@ npm run lint
 npm test
 ```
 
-- `npm test`가 Windows에서 타임아웃으로만 실패하면, 실패한 파일만 `npx vitest run <파일>`로 다시 실행해 통과를 확인하고 그 사실을 PR 본문에 적는다
+- `npm test`에서 **이번 변경 목록(`git diff --cached --name-only origin/develop`)에 없는 파일**이 타임아웃(`Test timed out`)만으로 실패하면 — 예: `src/app.setup.spec.ts`, `src/common/cors.spec.ts` — 멈추지 말고 그 파일만 `npx vitest run <파일>`로 다시 실행한다. 단독 실행이 통과하면 진행하고, 전체 실행 결과와 단독 실행 결과를 둘 다 PR 본문에 적는다. 최종 판정은 CI의 `npm test`(AC-14)다
+- 단독 실행에서도 실패하거나, 타임아웃이 아닌 실패이거나, 이번 변경 목록에 있는 파일이 실패하면 멈추고 보고한다
+- 테스트의 타임아웃 값(`testTimeout`, `it(..., timeout)`)이나 `vitest.config.ts`를 바꿔서 통과시키지 않는다 (`cors.spec.ts`는 AC-13으로 변경 금지)
 - `migrate deploy`·`migrate dev`·`db push`는 실행하지 않는다
 
 ### 사용자 확인 절차 (AC-15)
