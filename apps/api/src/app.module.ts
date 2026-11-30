@@ -9,6 +9,7 @@ import { SongsModule } from './songs/songs.module.js';
 import { TeamsModule } from './teams/teams.module.js';
 import { YoutubeModule } from './youtube/youtube.module.js';
 import { ConcertContentModule } from './concert-content/concert-content.module.js';
+import { TeamSetupModule } from './team-setup/team-setup.module.js';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { ConcertContentModule } from './concert-content/concert-content.module.j
     AlbumCoverModule,
     YoutubeModule,
     ConcertContentModule,
+    TeamSetupModule,
   ],
 })
 export class AppModule {}
