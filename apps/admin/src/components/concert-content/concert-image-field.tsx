@@ -31,6 +31,13 @@ const IMAGE_CONFIG: MediaFieldConfig = {
   renderPreview: (url, alt) => <CardImageThumb url={url} alt={alt} fit="contain" className="size-36 shrink-0" iconClassName="size-6" />,
 };
 
+/** 끝 글자의 받침 유무로 목적격 조사를 고른다 (이미지 → 이미지를, 동영상 → 동영상을) */
+function withObjectParticle(word: string): string {
+  const last = word.charCodeAt(word.length - 1);
+  const hasFinalConsonant = last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0;
+  return `${word}${hasFinalConsonant ? "을" : "를"}`;
+}
+
 interface ConcertImageFieldProps {
   label: string;
   imageUrl: string | null;
@@ -152,8 +159,8 @@ export function ConcertImageField({ label, imageUrl, alt, upload, remove, onUplo
           setConfirmOpen(open);
           if (!open) removal.reset();
         }}
-        title={`${label} ${media.noun}을(를) 삭제할까요?`}
-        description={`등록된 ${media.noun} 주소를 지웁니다. ${removeNote ?? "공개 사이트에는 바로 반영됩니다."}`}
+        title={`${withObjectParticle(media.noun)} 삭제할까요?`}
+        description={`'${label}'에 등록된 ${media.noun} 주소를 지웁니다. ${removeNote ?? "공개 사이트에는 바로 반영됩니다."}`}
         confirmLabel="삭제"
         destructive
         pending={removal.isPending}
