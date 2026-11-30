@@ -122,7 +122,7 @@ export function ConcertImageField({ label, imageUrl, alt, upload, remove, onUplo
   const removeErrors = removal.isError ? (isApiError(removal.error) ? removal.error.messages : [removal.error.message]) : undefined;
 
   return (
-    <div className="grid gap-3 rounded-lg border p-4">
+    <div className="grid gap-3 rounded-xl border bg-card p-5 shadow-card">
       <Label htmlFor={inputId}>{label}</Label>
       <div className="flex flex-wrap items-start gap-3">
         {media.renderPreview(previewUrl ?? imageUrl, alt)}

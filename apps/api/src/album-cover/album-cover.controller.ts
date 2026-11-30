@@ -1,11 +1,4 @@
-import {
-  Body,
-  Controller,
-  Get,
-  Param,
-  Put,
-  UseFilters,
-} from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, UseFilters } from '@nestjs/common';
 import { ParseBigIntPipe } from '../common/parse-bigint.pipe.js';
 import { AlbumCoverService } from './album-cover.service.js';
 import { OutboundRateLimitFilter } from './outbound-rate-limit.filter.js';

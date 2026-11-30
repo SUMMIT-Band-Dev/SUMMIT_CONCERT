@@ -1,4 +1,6 @@
 import { Module } from '@nestjs/common';
+import { AlbumCoverAutoFillController } from './album-cover-auto-fill.controller.js';
+import { AlbumCoverAutoFillService } from './album-cover-auto-fill.service.js';
 import { AlbumCoverController } from './album-cover.controller.js';
 import { AlbumCoverService } from './album-cover.service.js';
 import { HttpItunesClient, ITUNES_CLIENT } from './itunes.client.js';
@@ -17,11 +19,15 @@ import { OutboundRateLimiter } from './outbound-rate-limiter.js';
  * 싱글턴이어야 한다는 점도 중요하다 — 요청마다 새로 만들면 상한이 아무 의미가 없다.
  */
 @Module({
-  controllers: [AlbumCoverController],
+  controllers: [AlbumCoverController, AlbumCoverAutoFillController],
   providers: [
     AlbumCoverService,
+    AlbumCoverAutoFillService,
     { provide: ITUNES_CLIENT, useClass: HttpItunesClient },
-    { provide: OutboundRateLimiter, useFactory: () => new OutboundRateLimiter() },
+    {
+      provide: OutboundRateLimiter,
+      useFactory: () => new OutboundRateLimiter(),
+    },
   ],
 })
 export class AlbumCoverModule {}

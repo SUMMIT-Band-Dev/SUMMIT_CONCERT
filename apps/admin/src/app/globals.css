@@ -2,15 +2,16 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* ─────────────────────────────────────────────────────────────────────────────
-   디자인 토큰 — 색·radius·글꼴·밀도·레이아웃 치수는 **이 파일의 :root 한 곳에만** 둔다.
+/* ───────────────────────────────────────────────────────────────────────────────────────
+   디자인 토큰 — 색·radius·그림자·글꼴·밀도·레이아웃 치수는 **이 파일의 :root 한 곳에만** 둔다.
    컴포넌트(.tsx)에는 색상 값(#hex, rgb(), 팔레트 클래스 bg-blue-500 등)을 직접 쓰지 않고 아래 토큰을
-   Tailwind 유틸리티(bg-primary, text-muted-foreground, w-(--sidebar-width) …)로만 참조한다.
+   Tailwind 유틸리티(bg-primary, text-muted-foreground, shadow-card, w-(--sidebar-width) …)로만 참조한다.
    (src/lib/design-tokens.test.ts 가 이를 검사한다.) 디자인을 바꿀 때는 :root 블록과 layout/ 컴포넌트만 손보면 된다.
 
-   방향(7c-1b, 사용자 승인): 공개 랜딩과 다른 전형적인 관리자 대시보드. 블랙 + 파랑(VS Code 계열),
-   어두운 고정 사이드바 + 밝은 콘텐츠, 표준-조밀 밀도, 시스템 폰트, 다크모드 없음.
-   ───────────────────────────────────────────────────────────────────────────── */
+   방향(2026-12 개편, 사용자 요청): 현대적인 SaaS 대시보드. 은은한 푸른 기가 도는 밝은 배경 위에 흰 카드와 부드러운 그림자,
+   둥근 모서리(8px 기준), 깊은 남색 그라데이션 사이드바, 알약형 상태 배지. 시스템 폰트, 다크모드 없음.
+   색 대비는 WCAG AA(글자 4.5:1, 입력 테두리·포커스 링 3:1)를 지키도록 계산해 정했다 — 값을 바꿀 때는 대비를 다시 확인한다.
+   ─────────────────────────────────────────────────────────────────────────────────────── */
 
 /* shadcn 컴포넌트의 dark: 변형이 OS 다크 설정에 반응하지 않도록 클래스 기반으로 두고 .dark 는 어디에도 붙이지 않는다 */
 @custom-variant dark (&:is(.dark *));
@@ -19,84 +20,94 @@
   color-scheme: light;
 
   /* ── 표면·글자(밝은 콘텐츠 영역) ── */
-  --background: #f2f5fa; /* 페이지 배경 (2026-09-22 CleanPay 비교 반영) */
-  --foreground: #1b2430; /* 본문 글자 — 카드 위 15.65:1 */
+  --background: #f4f6fb; /* 페이지 배경 — 살짝 푸른 기가 도는 회백색 */
+  --foreground: #0f172a; /* 본문 글자 — 카드 위 17.85:1 */
   --card: #ffffff;
-  --card-foreground: #1b2430;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #1b2430;
-  --muted: #eaeef3; /* 옅은 면(표 머리글, 비활성 영역) */
-  --muted-foreground: #4f5b6b; /* 보조 글자 — 페이지 배경 위 6.32:1 */
-  --secondary: #eaeef3;
-  --secondary-foreground: #1b2430;
-  --accent: #e3eaf3; /* hover 배경 */
-  --accent-foreground: #1b2430;
-  --border: #dbe1e9; /* 카드·구분선(장식용) */
-  --input: #7d8899; /* 입력칸 테두리 — 카드 위 3.59:1 (WCAG 1.4.11 3:1 이상) */
-  --ring: #0155ff; /* 포커스 링 — 주색과 동일 */
-  --overlay: rgb(13 17 23 / 0.55); /* 대화상자·서랍 뒤 어둡게 */
+  --popover-foreground: #0f172a;
+  --muted: #edf0f6; /* 옅은 면(표 머리글, 비활성 영역) */
+  --muted-foreground: #556070; /* 보조 글자 — 페이지 배경 위 5.90:1, 카드 위 6.38:1 */
+  --secondary: #edf0f6;
+  --secondary-foreground: #0f172a;
+  --accent: #e9eefb; /* hover 배경 — 주색 쪽으로 살짝 기운 옅은 파랑 */
+  --accent-foreground: #0f172a;
+  --border: #e3e8f0; /* 카드·구분선(장식용) */
+  --input: #7f8a9e; /* 입력칸 테두리 — 카드 위 3.48:1 (WCAG 1.4.11 3:1 이상) */
+  --ring: #1f5fe6; /* 포커스 링 — 주색과 동일 */
+  --overlay: rgb(15 23 42 / 0.5); /* 대화상자·서랍 뒤 어둡게 */
 
-  /* ── 주색(파랑, 2026-09-22 CleanPay 비교 반영): 흰 글자 대비 5:1 이상 ── */
-  --primary: #0155ff; /* 흰 글자 5.61:1 */
+  /* ── 주색(로열 블루): 흰 글자 대비 5:1 이상 ── */
+  --primary: #1f5fe6; /* 흰 글자 5.47:1, 옅은 파랑 배경 위 글자 4.75:1 */
   --primary-foreground: #ffffff;
-  --primary-hover: #0040c4; /* 흰 글자 8.30:1 */
+  --primary-hover: #1b4fcf; /* 흰 글자 7:1 이상 */
+  --brand-from: #3b82f6; /* 로고 마크 그라데이션 시작 */
+  --brand-to: #1f4fd8; /* 로고 마크 그라데이션 끝 */
 
-  /* ── 상태색: 글자/아이콘용 진한 값 + 뱃지 배경용 옅은 값 ── */
+  /* ── 상태색: 글자/아이콘용 진한 값 + 배지 배경용 옅은 값 ── */
   --destructive: #c62828; /* 흰 배경 5.62:1 */
   --destructive-foreground: #ffffff;
   --success: #1b7a3a;
   --warning: #8a5a00;
-  --info: #0155ff; /* 주색과 동일 */
-  --badge-neutral-bg: #e8ecf1;
-  --badge-neutral-fg: #3d4756;
-  --badge-success-bg: #dcf5e3;
-  --badge-success-fg: #0f5a29; /* 배경 위 7.24:1 */
-  --badge-warning-bg: #fdf0c8;
-  --badge-warning-fg: #7a4b00; /* 배경 위 6.52:1 (2026-09-22 갱신) */
-  --badge-danger-bg: #fde4e4;
-  --badge-danger-fg: #9c1c1c;
-  --badge-info-bg: #dcefff;
-  --badge-info-fg: #0040c4; /* 새 주색(#0155ff) 기준 재계산 — 배경 위 7.05:1, 흰 배경 8.30:1 (2026-09-22) */
+  --info: #1f5fe6; /* 주색과 동일 */
+  --badge-neutral-bg: #eaeef4;
+  --badge-neutral-fg: #3d4756; /* 배경 위 8.07:1 */
+  --badge-success-bg: #e3f6e9;
+  --badge-success-fg: #0f5a29; /* 배경 위 7.41:1 */
+  --badge-warning-bg: #fdf3d3;
+  --badge-warning-fg: #7a4b00; /* 배경 위 6.68:1 */
+  --badge-danger-bg: #fde8e8;
+  --badge-danger-fg: #9c1c1c; /* 배경 위 6.89:1 */
+  --badge-info-bg: #e3eeff;
+  --badge-info-fg: #1d4ed8; /* 배경 위 5.73:1 */
 
-  /* ── 사이드바(남색, 2026-09-22 CleanPay 비교 반영 — 순검정 아님) ── */
-  --sidebar: #181f47;
-  --sidebar-foreground: #d3dae6; /* 11.27:1 */
-  --sidebar-muted: #8f9bb0; /* 5.64:1 */
-  --sidebar-border: #2a3363;
-  --sidebar-hover: #232b57;
-  --sidebar-active: #10142f; /* 활성 메뉴 배경 — 사이드바 기본색보다 어두운 톤(2026-09-22 변경), 흰 글자 18.05:1 */
+  /* ── 사이드바(깊은 남색 그라데이션) ── */
+  --sidebar: #131a3d; /* 그라데이션을 쓰지 못하는 곳의 대체 단색 */
+  --sidebar-from: #0f1530;
+  --sidebar-to: #171f4a;
+  --sidebar-foreground: #cdd5e6; /* 사이드바 위 10.7:1 이상 */
+  --sidebar-muted: #98a3ba; /* 6.22:1 */
+  --sidebar-border: rgb(255 255 255 / 0.08);
+  --sidebar-hover: rgb(255 255 255 / 0.07);
+  --sidebar-active: rgb(255 255 255 / 0.12); /* 활성 메뉴 배경 — 흰 글자 10.97:1 */
   --sidebar-active-foreground: #ffffff;
-  --sidebar-indicator: #5b8fff; /* 활성 메뉴 왼쪽 막대 — 새 주색 계열, 사이드바 위 5.14:1 */
-  --sidebar-warning: #ffb454; /* 로그인 유지 시간이 얼마 안 남았을 때 — 9.9:1 */
+  --sidebar-indicator: #7aa2ff; /* 활성 메뉴 왼쪽 막대 — 6.34:1 */
+  --sidebar-warning: #ffb454; /* 로그인 유지 시간이 얼마 안 남았을 때 — 8.94:1 */
 
   /* ── 로그인 화면 ── */
-  --auth-background: #0d1117;
+  --auth-background: #0b1022;
   --auth-foreground: #ffffff;
-  --auth-muted: #8f9bb0; /* 배경 위 6.4:1 이상 */
+  --auth-muted: #9aa6bd; /* 배경 위 7.7:1 */
+  --auth-glow: #2c5bff; /* 배경에 번지는 빛 */
 
   /* ── 형태 ── */
-  --radius: 0.25rem; /* 4px(2026-09-22 변경, 각진 형태). 작은 요소는 아래 @theme 에서 0.6배(=2.4px), 대화상자는 1.4배(=5.6px) */
+  --radius: 0.5rem; /* 8px 기준. 작은 요소는 아래 @theme 에서 0.6배, 카드는 1.4배, 대화상자는 1.8배 */
+
+  /* ── 그림자: 카드는 낮게, 떠 있는 것(대화상자·메뉴)은 깊게 ── */
+  --shadow-control: 0 1px 2px rgb(15 23 42 / 0.06);
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 4px 16px -4px rgb(15 23 42 / 0.06);
+  --shadow-popover: 0 24px 48px -12px rgb(15 23 42 / 0.28), 0 4px 12px rgb(15 23 42 / 0.1);
 
   /* ── 글꼴: 시스템 폰트 스택(웹폰트 없음 — 외부 요청·CSP 부담 없음). 나중에 교체하기 쉽게 여기서만 정의 ── */
   --font-family-sans: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --fs-page-title: 1.5rem; /* 24px 페이지 헤더 제목(2026-09-22 추가, PageHeader 전용) */
+  --fs-page-title: 1.625rem; /* 26px 페이지 헤더 제목(PageHeader 전용) */
   --fs-title: 1.25rem; /* 20px 로그인 화면 등 브랜드 제목 */
   --fs-section: 1rem; /* 16px 섹션 제목 */
   --fs-body: 0.875rem; /* 14px 본문 */
   --fs-small: 0.8125rem; /* 13px 표·보조 */
   --fs-caption: 0.75rem; /* 12px 캡션 */
 
-  /* ── 밀도(표준-조밀) ── */
+  /* ── 밀도(여유 있는 표준) ── */
   --control-height: 2.25rem; /* 36px 입력·버튼 */
-  --row-height: 2.75rem; /* 44px 표 행 */
+  --row-height: 3rem; /* 48px 표 행 */
   --nav-item-height: 2.5rem; /* 40px 사이드바 항목 */
-  --page-padding: 1.5rem; /* 24px 페이지 여백 */
-  --card-padding: 1.25rem; /* 20px 카드 안 여백 */
+  --page-padding: 1.75rem; /* 28px 페이지 여백 */
+  --card-padding: 1.5rem; /* 24px 카드 안 여백 */
 
   /* ── 레이아웃 치수 ── */
-  --sidebar-width: 14.5rem; /* 232px */
-  --topbar-height: 3.5rem; /* 56px */
-  --content-max-width: 75rem; /* 1200px */
+  --sidebar-width: 15rem; /* 240px */
+  --topbar-height: 3.5rem; /* 56px (사이드바 로고 줄 높이이기도 하다) */
+  --content-max-width: 78rem; /* 1248px */
   --list-panel-width: 20rem; /* 320px 곡 관리의 팀 목록 패널 */
 }
 
@@ -158,6 +169,10 @@
   --color-auth-foreground: var(--auth-foreground);
   --color-auth-muted: var(--auth-muted);
 
+  --shadow-control: var(--shadow-control);
+  --shadow-card: var(--shadow-card);
+  --shadow-popover: var(--shadow-popover);
+
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -173,6 +188,8 @@
   }
   html {
     @apply font-sans;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
   /* Tailwind 4는 버튼 커서를 기본(화살표)으로 둔다. 눌러서 동작하는 요소는 클릭 커서를 보여 준다 */
   button:not(:disabled),
@@ -184,13 +201,51 @@
   body {
     @apply bg-background text-foreground;
     font-size: var(--fs-body);
-    line-height: 1.5;
+    line-height: 1.55;
+    letter-spacing: -0.01em; /* 한글은 살짝 좁힌 자간이 단정해 보인다 */
     /* 한글은 어절 단위로 줄바꿈한다("그대로"가 "그 / 대로"로 끊기지 않게). 아주 긴 한 덩어리만 강제로 자른다 */
     word-break: keep-all;
     overflow-wrap: break-word;
   }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--primary) 22%, transparent);
+  }
   /* 순서·쿼터·시간처럼 자리가 맞아야 읽기 쉬운 숫자 */
   .tabular {
     font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ── 색을 직접 다루는 장식 요소는 토큰만 참조하는 클래스로 두어 .tsx 에 색 값이 새지 않게 한다 ── */
+@layer components {
+  /* 사이드바 배경: 위에서 아래로 깊어지는 남색 */
+  .sidebar-surface {
+    background-image: linear-gradient(180deg, var(--sidebar-from), var(--sidebar-to));
+    background-color: var(--sidebar);
+  }
+  /* 로고 마크(S): 밝은 파랑 → 짙은 파랑 */
+  .brand-mark {
+    background-image: linear-gradient(140deg, var(--brand-from), var(--brand-to));
+    box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand-to) 70%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.25);
+  }
+  /* 로그인 배경: 어두운 바탕 위로 번지는 푸른 빛과 옅은 격자 */
+  .auth-backdrop {
+    background-color: var(--auth-background);
+    background-image:
+      radial-gradient(50rem 28rem at 50% -8%, color-mix(in srgb, var(--auth-glow) 38%, transparent), transparent 70%),
+      radial-gradient(34rem 24rem at 100% 100%, color-mix(in srgb, var(--auth-glow) 18%, transparent), transparent 70%),
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: auto, auto, 44px 44px, 44px 44px;
+  }
+  /* 얇고 조용한 스크롤바(목록·표가 가로·세로로 넘칠 때) */
+  .soft-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
   }
 }

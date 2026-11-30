@@ -48,18 +48,18 @@ export function SidebarContent({ username, onLogout, onNavigate }: SidebarConten
   const remainingMs = useSessionRemainingMs();
 
   return (
-    <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
-      <div className="flex h-(--topbar-height) shrink-0 items-center gap-2.5 border-b border-sidebar-border px-4">
+    <div className="sidebar-surface flex h-full flex-col text-sidebar-foreground">
+      <div className="flex h-(--topbar-height) shrink-0 items-center gap-3 border-b border-sidebar-border px-5">
         <span
           aria-hidden="true"
-          className="flex size-7 items-center justify-center rounded-md bg-primary text-small font-bold text-primary-foreground"
+          className="brand-mark flex size-8 items-center justify-center rounded-lg text-small font-bold text-primary-foreground"
         >
           S
         </span>
-        <span className="text-section font-semibold text-sidebar-active-foreground">{BRAND_NAME}</span>
+        <span className="text-section font-semibold tracking-tight text-sidebar-active-foreground">{BRAND_NAME}</span>
       </div>
 
-      <nav aria-label="관리자 메뉴" className="flex-1 overflow-y-auto px-2 py-3">
+      <nav aria-label="관리자 메뉴" className="soft-scroll flex-1 overflow-y-auto px-3 py-4">
         <ul className="grid gap-0.5">
           {NAV_ITEMS.map((item, index) => {
             const Icon = NAV_ICONS[item.href];
@@ -67,24 +67,24 @@ export function SidebarContent({ username, onLogout, onNavigate }: SidebarConten
             return (
               <li key={item.href}>
                 {item.group && item.group !== NAV_ITEMS[index - 1]?.group ? (
-                  <p className="px-3 pb-2 pt-5 text-small font-medium text-sidebar-muted">{item.group}</p>
+                  <p className="px-3 pb-2 pt-6 text-caption font-semibold tracking-wide text-sidebar-muted">{item.group}</p>
                 ) : null}
                 <Link
                   href={item.href}
                   onClick={onNavigate}
                   aria-current={isActive ? "page" : undefined}
                   className={cn(
-                    "relative flex h-(--nav-item-height) items-center gap-3 rounded-md px-3 text-body transition-colors",
+                    "relative flex h-(--nav-item-height) items-center gap-3 rounded-lg px-3 text-body transition-colors duration-150",
                     "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-indicator",
                     isActive
-                      ? "bg-sidebar-active font-medium text-sidebar-active-foreground"
+                      ? "bg-sidebar-active font-semibold text-sidebar-active-foreground shadow-control"
                       : "text-sidebar-foreground hover:bg-sidebar-hover hover:text-sidebar-active-foreground",
                   )}
                 >
                   {isActive ? (
-                    <span aria-hidden="true" className="absolute inset-y-2 left-0 w-[3px] rounded-r bg-sidebar-indicator" />
+                    <span aria-hidden="true" className="absolute inset-y-2.5 -left-3 w-1 rounded-r-full bg-sidebar-indicator" />
                   ) : null}
-                  {Icon ? <Icon aria-hidden="true" className="size-[18px] shrink-0" /> : null}
+                  {Icon ? <Icon aria-hidden="true" className="size-[18px] shrink-0 opacity-90" /> : null}
                   <span className="truncate">{item.label}</span>
                 </Link>
               </li>
@@ -93,7 +93,7 @@ export function SidebarContent({ username, onLogout, onNavigate }: SidebarConten
         </ul>
       </nav>
 
-      <div className="shrink-0 border-t border-sidebar-border p-3">
+      <div className="m-3 shrink-0 rounded-xl border border-sidebar-border bg-sidebar-hover p-3">
         <div className="flex items-center gap-2 px-1 pb-1">
           <CircleUser aria-hidden="true" className="size-[18px] shrink-0 text-sidebar-muted" />
           {/* 계정 이름은 서버가 준 문자열이므로 텍스트로만 렌더링한다 */}
@@ -117,7 +117,7 @@ export function SidebarContent({ username, onLogout, onNavigate }: SidebarConten
         <button
           type="button"
           onClick={onLogout}
-          className="flex h-(--control-height) w-full items-center gap-2 rounded-md px-1 text-body text-sidebar-foreground transition-colors hover:bg-sidebar-hover hover:text-sidebar-active-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-indicator"
+          className="flex h-(--control-height) w-full items-center gap-2 rounded-lg px-2 text-body text-sidebar-foreground transition-colors hover:bg-sidebar-active hover:text-sidebar-active-foreground focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-sidebar-indicator"
         >
           <LogOut aria-hidden="true" className="size-[18px] shrink-0" />
           로그아웃

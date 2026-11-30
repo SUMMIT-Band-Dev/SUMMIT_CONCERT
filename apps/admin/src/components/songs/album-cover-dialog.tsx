@@ -20,6 +20,8 @@ interface AlbumCoverDialogProps {
   song: Song | null;
   teamId: string;
   onOpenChange: (open: boolean) => void;
+  /** 커버를 반영한 직후(대화상자가 닫히기 전)에 호출된다. 다른 화면이 바뀐 곡을 알아야 할 때 쓴다 */
+  onApplied?: (song: Song) => void;
 }
 
 type Mode = "candidates" | "manual";
@@ -35,7 +37,7 @@ type Mode = "candidates" | "manual";
  * 후보 검색은 **버튼을 눌렀을 때만** 보낸다 — iTunes 호출이 프로세스 전체에서 분당 15회를
  * 공유하므로, 대화상자를 열고 닫는 것만으로 예산을 쓰면 안 된다.
  */
-export function AlbumCoverDialog({ song, teamId, onOpenChange }: AlbumCoverDialogProps) {
+export function AlbumCoverDialog({ song, teamId, onOpenChange, onApplied }: AlbumCoverDialogProps) {
   const queryClient = useQueryClient();
   const urlInputId = useId();
   const open = song !== null;
@@ -75,8 +77,9 @@ export function AlbumCoverDialog({ song, teamId, onOpenChange }: AlbumCoverDialo
       if (!song) throw new Error("곡이 지정되지 않았습니다.");
       return updateAlbumCover(song.id, url);
     },
-    onSuccess: () => {
+    onSuccess: (updated) => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.teamSongs(teamId) });
+      onApplied?.(updated);
       onOpenChange(false);
     },
   });

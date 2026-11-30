@@ -15,11 +15,11 @@ interface SplitPanelProps {
  */
 export function SplitPanel({ list, detail, listLabel, detailLabel }: SplitPanelProps) {
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-[var(--list-panel-width)_minmax(0,1fr)]">
-      <section aria-label={listLabel} className="rounded-lg border bg-card p-(--card-padding)">
+    <div className="grid items-start gap-5 lg:grid-cols-[var(--list-panel-width)_minmax(0,1fr)]">
+      <section aria-label={listLabel} className="rounded-xl border bg-card p-(--card-padding) shadow-card">
         {list}
       </section>
-      <section aria-label={detailLabel} className="rounded-lg border bg-card p-(--card-padding)">
+      <section aria-label={detailLabel} className="rounded-xl border bg-card p-(--card-padding) shadow-card">
         {detail}
       </section>
     </div>
