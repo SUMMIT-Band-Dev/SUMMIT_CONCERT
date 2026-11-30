@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { uploadTeamCardImage } from "@/lib/api/teams";
 import type { ApiError } from "@/lib/api/errors";
@@ -111,14 +112,13 @@ export function TeamCardImageField({ team }: { team: Team }) {
         />
 
         <div className="grid min-w-0 flex-1 gap-1.5">
-          <input
+          <Input
             ref={inputRef}
             id={inputId}
             type="file"
             accept={CARD_IMAGE_ACCEPT}
             onChange={handleSelect}
             disabled={mutation.isPending}
-            className="block w-full text-small file:mr-3 file:rounded-md file:border file:border-input file:bg-card file:px-2.5 file:py-1 file:text-small file:font-medium file:text-foreground hover:file:bg-muted disabled:opacity-50"
           />
 
           <p className="text-caption text-muted-foreground">
@@ -134,13 +134,14 @@ export function TeamCardImageField({ team }: { team: Team }) {
           <div className="flex items-center gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant={file ? "default" : "outline"}
               size="sm"
               disabled={!file || mutation.isPending}
               onClick={() => file && mutation.mutate(file)}
             >
               {mutation.isPending ? "업로드 중…" : "이미지 업로드"}
             </Button>
+            {!file ? <span className="text-caption text-muted-foreground">먼저 파일을 선택해 주세요.</span> : null}
             {file ? (
               <Button type="button" variant="ghost" size="sm" disabled={mutation.isPending} onClick={clearSelection}>
                 선택 취소

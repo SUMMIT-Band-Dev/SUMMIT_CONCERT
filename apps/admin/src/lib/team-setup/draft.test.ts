@@ -4,6 +4,7 @@ import {
   updateTeamName,
   updateSong,
   swapSingerTitle,
+  swapAllSingerTitle,
   addSong,
   removeSong,
   moveSong,
@@ -51,6 +52,20 @@ function editAndCheck(edit: (draft: Draft) => Draft): Draft {
 }
 
 describe("팀 세팅 고정 키 초안 편집", () => {
+  it("전체 바꾸기는 모든 팀의 모든 곡에서 가수·제목을 맞바꾸고 두 번 하면 원래대로 돌아온다", () => {
+    const all = editAndCheck((draft) => swapAllSingerTitle(draft));
+    expect(all[0].teams[0].songs.map((song) => [song.singer, song.title])).toEqual([
+      ["제목1", "가수1"],
+      ["제목2", "가수2"],
+      ["제목3", "가수3"],
+    ]);
+    expect(all[0].teams[0].songs[0]).toMatchObject({ key: "song-0-0-0", cell: "D7", raw: null });
+    expect(swapAllSingerTitle(all)).toEqual(makeDraft());
+  });
+  it("전체 바꾸기는 곡이 하나도 없으면 입력을 그대로 돌려준다", () => {
+    const empty = makeDraft().map((day) => ({ ...day, teams: day.teams.map((team) => ({ ...team, songs: [] })) }));
+    expect(swapAllSingerTitle(empty)).toBe(empty);
+  });
   it("파싱 인덱스로 고정 키를 만들고 원문·셀을 유지한 복사본을 반환한다", () => {
     const days = parsed();
     const before = structuredClone(days);
@@ -86,7 +101,7 @@ describe("팀 세팅 고정 키 초안 편집", () => {
     expect(more[0].teams[0].slotCount).toBe(5);
     expect(next[0].teams[0].songs).toHaveLength(4);
   });
-  it("곡 삭제는 다른 곡의 키·순서와 곡 칸 수를 유지한다", () => {
+  it("곡 삭제는 다른 곡의 키·순서와 곡 개수를 유지한다", () => {
     const team = editAndCheck((draft) => removeSong(draft, "song-0-0-1"))[0].teams[0];
     expect(team.songs.map((song) => song.key)).toEqual(["song-0-0-0", "song-0-0-2"]);
     expect(team.slotCount).toBe(4);
@@ -99,7 +114,7 @@ describe("팀 세팅 고정 키 초안 편집", () => {
       editAndCheck((draft) => moveSong(draft, "team-0-0", "song-0-0-2", "song-0-0-0"))[0].teams[0].songs.map((song) => song.title),
     ).toEqual(["제목3", "제목1", "제목2"]);
   });
-  it("곡 칸 수는 검증 전에 입력값 그대로 저장한다", () => {
+  it("곡 개수는 검증 전에 입력값 그대로 저장한다", () => {
     expect(editAndCheck((draft) => setSlotCount(draft, "team-0-0", 0.5))[0].teams[0].slotCount).toBe(0.5);
   });
   it("새 팀은 전달된 키로 일차 끝에 추가한다", () => {
@@ -136,7 +151,7 @@ describe("팀 세팅 고정 키 초안 편집", () => {
     ["곡 이동 팀", (d) => moveSong(d, "없음", "a", "b")],
     ["곡 이동 대상", (d) => moveSong(d, "team-0-0", "song-0-0-0", "없음")],
     ["곡 같은 위치", (d) => moveSong(d, "team-0-0", "song-0-0-0", "song-0-0-0")],
-    ["곡 칸", (d) => setSlotCount(d, "없음", 4)],
+    ["곡 개수", (d) => setSlotCount(d, "없음", 4)],
     ["팀 추가", (d) => addTeam(d, "없음", "새 팀")],
     ["팀 삭제", (d) => removeTeam(d, "없음")],
     ["팀 이동 일차", (d) => moveTeam(d, "없음", "a", "b")],
@@ -179,6 +194,7 @@ describe("팀 세팅 고정 키 초안 편집", () => {
   });
   it("곡 수·칸 수 배지는 T5와 같은 규칙이다", () => {
     const team = makeDraft()[0].teams[0];
+    expect(slotBadge({ ...team, slotCount: Number.NaN })).toEqual({ text: "3/?곡", warning: true });
     expect(slotBadge(team)).toEqual({ text: "3/4곡", warning: true });
     expect(slotBadge({ ...team, songs: [] })).toEqual({ text: "0/4곡", warning: true });
     expect(slotBadge({ ...team, slotCount: 3 })).toEqual({ text: "3/3곡", warning: true });
@@ -206,9 +222,10 @@ describe("초안 검증", () => {
         teamKey: null,
         songKey: null,
         cell: null,
+        field: "day",
         message: "팀이 없는 일차입니다. 팀을 추가하거나 다른 일차의 팀을 옮겨 주세요.",
       },
-      { dayKey: "day-1", teamKey: null, songKey: null, cell: null, message: "일차별 팀은 30개까지 입력할 수 있습니다." },
+      { dayKey: "day-1", teamKey: null, songKey: null, cell: null, field: "day", message: "일차별 팀은 30개까지 입력할 수 있습니다." },
     ]);
   });
   it("일차·팀·곡 순으로 필수값·길이·중복·칸 수·원문 문제를 표 순서대로 모은다", () => {
@@ -231,8 +248,8 @@ describe("초안 검증", () => {
       "팀 이름은 100자를 넘을 수 없습니다.",
       "팀 이름은 100자를 넘을 수 없습니다.",
       `팀 이름이 중복되었습니다: ${longName}`,
-      "곡 칸 수는 1~12 사이로 입력해 주세요.",
-      "곡 수가 곡 칸 수보다 많습니다. 곡 칸 수를 늘리거나 곡을 삭제해 주세요.",
+      "곡 개수는 1~12 사이로 입력해 주세요.",
+      "곡 개수보다 작성된 곡이 많습니다. 곡 개수를 늘리거나 곡을 삭제해 주세요.",
       "엑셀 곡명 형식을 확인해 가수와 제목을 입력해 주세요. (원문: 기린- 쏜애플)",
       "가수를 입력해 주세요.",
       "곡 제목을 입력해 주세요.",
@@ -248,8 +265,17 @@ describe("초안 검증", () => {
       teamKey: "team-1-0",
       songKey: "raw",
       cell: "D2",
+      field: "song",
       message: "엑셀 곡명 형식을 확인해 가수와 제목을 입력해 주세요. (원문: 기린- 쏜애플)",
     });
+  });
+  it("문제마다 가리키는 입력란(field)을 알려 준다", () => {
+    const draft = makeDraft();
+    draft[0].teams[0].teamName = "";
+    draft[0].teams[0].slotCount = 2;
+    draft[0].teams[0].songs[0].singer = "";
+    draft[0].teams[0].songs[1].title = "";
+    expect(validateDraft(draft).map((issue) => issue.field)).toEqual(["teamName", "slotCount", "singer", "title"]);
   });
   it("일차를 넘는 팀명과 같은 팀의 곡 중복을 NFC·공백·대소문자로 비교한다", () => {
     const draft = makeDraft();
@@ -269,7 +295,7 @@ describe("초안 검증", () => {
   it.each([0, 13, 1.5, Number.NaN, Infinity])("잘못된 칸 수 %s를 거부한다", (value) => {
     const draft = makeDraft();
     draft[0].teams[1].slotCount = value;
-    expect(validateDraft(draft).map((issue) => issue.message)).toEqual(["곡 칸 수는 1~12 사이로 입력해 주세요."]);
+    expect(validateDraft(draft).map((issue) => issue.message)).toEqual(["곡 개수는 1~12 사이로 입력해 주세요."]);
   });
   it("길이는 공백 정리 후 검사하고 상한 경계는 허용한다", () => {
     const draft = createDraft([parsed()[0]]);

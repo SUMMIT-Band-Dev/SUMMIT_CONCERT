@@ -63,7 +63,7 @@ export function planTeamSetup(
         songs.add(key);
       }
       if (team.songs.length > team.slotCount)
-        errors.push(`팀 '${team.teamName}'의 곡 수가 곡 칸 수를 초과합니다.`);
+        errors.push(`팀 '${team.teamName}'의 곡 수가 곡 개수를 초과합니다.`);
     }
   }
   if (errors.length) throw new BadRequestException(errors);
@@ -164,7 +164,7 @@ export function planTeamSetup(
         if (!EXPECTED_SLOT_COUNTS.some((count) => count === team.slotCount))
           warn(
             'UNUSUAL_SLOT_COUNT',
-            `'${team.teamName}'의 곡 칸 수가 4 또는 6이 아닙니다.`,
+            `'${team.teamName}'의 곡 개수가 4 또는 6이 아닙니다.`,
           );
         if (
           inputTeam.songs.length > 0 &&
@@ -172,7 +172,7 @@ export function planTeamSetup(
         )
           warn(
             'SONG_COUNT_MISMATCH',
-            `'${team.teamName}'의 작성된 곡 수와 곡 칸 수가 다릅니다.`,
+            `'${team.teamName}'의 작성된 곡 수와 곡 개수가 다릅니다.`,
           );
         if (team.songsUnwritten)
           warn(
