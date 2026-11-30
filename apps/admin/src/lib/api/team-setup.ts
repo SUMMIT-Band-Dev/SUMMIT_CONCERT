@@ -1,4 +1,4 @@
-﻿// 미러링: apps/api/src/team-setup/dto/team-setup-response.ts · team-setup.dto.ts
+// 미러링: apps/api/src/team-setup/dto/team-setup-response.ts · team-setup.dto.ts
 import { apiRequest, type ApiRequestOptions } from "./client";
 
 export interface TeamSetupRequest {
