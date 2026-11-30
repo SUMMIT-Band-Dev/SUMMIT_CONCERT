@@ -3,8 +3,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ImageUploadControls } from "@/components/common/image-upload-controls";
 import { Label } from "@/components/ui/label";
 import { uploadTeamCardImage } from "@/lib/api/teams";
 import type { ApiError } from "@/lib/api/errors";
@@ -111,43 +110,24 @@ export function TeamCardImageField({ team }: { team: Team }) {
           iconClassName="size-6"
         />
 
-        <div className="grid min-w-0 flex-1 gap-1.5">
-          <Input
-            ref={inputRef}
-            id={inputId}
-            type="file"
+        <div className="grid min-w-0 flex-1 content-start gap-1.5">
+          <ImageUploadControls
+            inputId={inputId}
+            inputRef={inputRef}
             accept={CARD_IMAGE_ACCEPT}
-            onChange={handleSelect}
-            disabled={mutation.isPending}
+            file={file}
+            uploading={mutation.isPending}
+            fileDetail={file ? formatBytes(file.size) : undefined}
+            size="sm"
+            idleHint={
+              <>
+                JPEG · PNG · WebP, 1MB 이하. 업로드는 아래 저장과 별개로 <strong className="font-medium">즉시 반영</strong>됩니다.
+              </>
+            }
+            onSelect={handleSelect}
+            onUpload={() => file && mutation.mutate(file)}
+            onCancel={clearSelection}
           />
-
-          <p className="text-caption text-muted-foreground">
-            JPEG · PNG · WebP, 1MB 이하. 업로드는 아래 저장과 별개로 <strong className="font-medium">즉시 반영</strong>됩니다.
-          </p>
-
-          {file ? (
-            <p className="truncate text-caption text-muted-foreground">
-              선택함: {file.name} ({formatBytes(file.size)})
-            </p>
-          ) : null}
-
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant={file ? "default" : "outline"}
-              size="sm"
-              disabled={!file || mutation.isPending}
-              onClick={() => file && mutation.mutate(file)}
-            >
-              {mutation.isPending ? "업로드 중…" : "이미지 업로드"}
-            </Button>
-            {!file ? <span className="text-caption text-muted-foreground">먼저 파일을 선택해 주세요.</span> : null}
-            {file ? (
-              <Button type="button" variant="ghost" size="sm" disabled={mutation.isPending} onClick={clearSelection}>
-                선택 취소
-              </Button>
-            ) : null}
-          </div>
         </div>
       </div>
 

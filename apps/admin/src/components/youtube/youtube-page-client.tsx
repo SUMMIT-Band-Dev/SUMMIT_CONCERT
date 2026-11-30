@@ -75,21 +75,21 @@ function TeamYoutubeSongs({ team, onlyUnlinked, onEdit }: { team: Team; onlyUnli
         songs.length === 0 ? (
           <EmptyState title={onlyUnlinked ? "미연결 곡이 없습니다" : "등록된 곡이 없습니다"} bare />
         ) : (
-          <Table totalCount={songs.length}>
+          <Table totalCount={songs.length} className="table-fixed">
             <TableHeader>
               <TableRow>
-                <TableHead>곡 제목</TableHead>
-                <TableHead>가수</TableHead>
+                <TableHead className="w-[28%]">곡 제목</TableHead>
+                <TableHead className="w-[20%]">가수</TableHead>
                 <TableHead>현재 영상 주소</TableHead>
-                <TableHead className="w-24">동작</TableHead>
+                <TableHead className="w-28">동작</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {songs.map((song) => (
                 <TableRow key={song.id}>
-                  <TableCell className="font-medium">{song.title}</TableCell>
-                  <TableCell>{song.singer ?? "—"}</TableCell>
-                  <TableCell className="max-w-80 whitespace-normal break-all">
+                  <TableCell className="font-medium break-words">{song.title}</TableCell>
+                  <TableCell className="break-words">{song.singer ?? "—"}</TableCell>
+                  <TableCell className="whitespace-normal break-all">
                     {song.youtubeUrl ? (
                       checkYoutubeUrl(song.youtubeUrl) === null ? (
                         <a

@@ -49,11 +49,11 @@ export function SongsPageClient() {
             listLabel="팀 목록"
             detailLabel="선택한 팀의 곡"
             list={
-              <nav className="grid gap-4">
+              <nav className="grid grid-cols-1 gap-4">
                 {groupTeamsByDay(teams).map((group) => (
-                  <div key={group.day} className="grid gap-1">
+                  <div key={group.day} className="grid grid-cols-1 gap-1">
                     <p className="px-1 text-caption font-medium text-muted-foreground">{formatDayLabel(group.day)}</p>
-                    <ul className="grid gap-0.5">
+                    <ul className="grid grid-cols-1 gap-0.5">
                       {group.teams.map((team) => (
                         <li key={team.id}>
                           <TeamSelectButton
@@ -110,13 +110,13 @@ function TeamSelectButton({ team, songCount, selected, onSelect }: { team: Team;
       aria-current={selected ? "true" : undefined}
       onClick={onSelect}
       className={cn(
-        "flex h-(--nav-item-height) w-full items-center gap-2 rounded-md px-3 text-body transition-colors",
+        "flex min-h-(--nav-item-height) w-full items-center gap-2 rounded-md px-3 py-1.5 text-left text-body transition-colors",
         "focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-ring",
         selected ? "bg-accent font-medium text-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
-      <span className="truncate">{team.teamName}</span>
-      <Badge className="ml-auto" tone={isExpectedSongCount(songCount) ? "neutral" : "warning"}>{songCount}곡</Badge>
+      <span className="min-w-0 flex-1 leading-snug">{team.teamName}</span>
+      <Badge className="shrink-0" tone={isExpectedSongCount(songCount) ? "neutral" : "warning"}>{songCount}곡</Badge>
     </button>
   );
 }
