@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import FadeInUp from "@/components/common/fade-in-up";
+import HeroPosterVideo from "@/components/common/hero-poster-video";
 import FacilityServiceSection from "@/components/sections/facility-service-section";
 import OfficialChannelSection from "@/components/sections/official-channel-section";
 import SiteHeader from "@/components/layout/site-header";
@@ -41,36 +42,13 @@ export default async function Home() {
                     className="h-[100svh] w-full object-cover object-top md:h-auto md:object-contain"
                   />
                 ) : null}
+                {/* 동영상이 있으면 이미지 위에서 자동 재생한다. 재생되지 않으면 이미지가 그대로 보인다 */}
+                {concert.posterVideoUrl ? <HeroPosterVideo src={concert.posterVideoUrl} inFlow={!concert.posterImageUrl} /> : null}
                 {/* 모바일: 포스터 상자가 히어로 높이와 같아 아래쪽 그라데이션이 글자 뒤에 온다 */}
                 <div className="absolute inset-x-0 bottom-0 h-[56svh] bg-linear-to-b from-transparent via-black/70 to-black md:hidden" />
                 {/* 데스크톱: 포스터가 히어로보다 길다. 글자가 놓이는 히어로 구간은 어둡게 하고, 그 아래로 이어지는 포스터 아랫부분은 옅게 보이게 한다 */}
                 <div className="hero-poster-shade absolute inset-0 hidden md:block" />
               </div>
-              <div className="pointer-events-none absolute inset-x-0 top-[31svh] z-20 flex flex-col items-center justify-center gap-3 md:top-[15svh] md:gap-4 lg:top-[24svh] lg:gap-8">
-                {concert.titleImageUrl ? (
-                  <FadeInUp delay={0.06}>
-                    <Image
-                      src={concert.titleImageUrl}
-                      alt={concert.titleKo}
-                      width={512}
-                      height={200}
-                      className="h-auto w-55 md:w-75 lg:w-100"
-                    />
-                  </FadeInUp>
-                ) : null}
-                {concert.subtitleImageUrl ? (
-                  <FadeInUp delay={0.12}>
-                    <Image
-                      src={concert.subtitleImageUrl}
-                      alt={concert.subtitle ?? ""}
-                      width={434}
-                      height={45}
-                      className="h-auto w-52.5 md:w-72.5 lg:w-90"
-                    />
-                  </FadeInUp>
-                ) : null}
-              </div>
-
               <div className="absolute z-20 inset-x-0 bottom-[10svh] w-full px-5 pb-8 text-white md:bottom-0 md:px-8 md:pb-10 lg:px-12 lg:pb-30">
                 <article className="mx-auto flex w-full max-w-176.25 flex-col items-center text-center">
                   <FadeInUp delay={0.18}>

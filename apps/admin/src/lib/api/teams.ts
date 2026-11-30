@@ -65,3 +65,8 @@ export function uploadTeamCardImage(
 
   return apiRequest<Team>(`/teams/${encodeURIComponent(id)}/card-image`, { method: "PUT", body, ...options });
 }
+
+/** 팀 카드뉴스 이미지 삭제. 주소만 비우며 팀·곡은 그대로다(공개 사이트는 이미지 없는 팀을 대체 카드로 보여 준다). */
+export function deleteTeamCardImage(id: string, options: Pick<ApiRequestOptions, "signal"> = {}): Promise<Team> {
+  return apiRequest<Team>(`/teams/${encodeURIComponent(id)}/card-image`, { method: "DELETE", ...options });
+}

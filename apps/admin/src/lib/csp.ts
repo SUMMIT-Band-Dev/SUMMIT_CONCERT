@@ -97,6 +97,8 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
     ...(siteOrigin ? [siteOrigin] : []),
     ...(storageOrigin ? [storageOrigin] : []),
   ];
+  // 포스터 동영상 미리보기: 올린 동영상(Supabase Storage)과 선택 직후 로컬 미리보기(blob:)만 연다
+  const mediaSrc = ["'self'", "blob:", ...(storageOrigin ? [storageOrigin] : [])];
   const connectSrc = [
     "'self'",
     ...(apiOrigin ? [apiOrigin] : []),
@@ -110,6 +112,7 @@ export function buildContentSecurityPolicy(options: CspOptions): string {
     `script-src ${scriptSrc.join(" ")}`,
     "style-src 'self' 'unsafe-inline'",
     `img-src ${imgSrc.join(" ")}`,
+    `media-src ${mediaSrc.join(" ")}`,
     "font-src 'self' data:",
     `connect-src ${connectSrc.join(" ")}`,
     "object-src 'none'",

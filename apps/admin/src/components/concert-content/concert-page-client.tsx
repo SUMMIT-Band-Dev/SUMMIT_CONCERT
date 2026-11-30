@@ -9,12 +9,13 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { CONCERT_IMAGE_SLOTS, getConcert, updateConcert, uploadConcertImage, type ConcertImageSlot } from "@/lib/api/concert-content";
+import { CONCERT_IMAGE_SLOTS, deleteConcertImage, getConcert, updateConcert, uploadConcertImage, type ConcertImageSlot } from "@/lib/api/concert-content";
 import type { Concert } from "@/lib/api/types";
 import { concertSchema, type ConcertFormValues } from "@/lib/concert-content/concert-schema";
 import { PUBLIC_PAGE_PATHS } from "@/lib/concert-content/public-page-url";
 import { queryKeys } from "@/lib/query-keys";
 import { ConcertImageField } from "./concert-image-field";
+import { PosterVideoField } from "./poster-video-field";
 import { SaveResultNotice } from "./save-result-notice";
 
 const TEXT_FIELDS: Record<keyof ConcertFormValues, { label: string; type?: string; placeholder?: string }> = {
@@ -25,10 +26,8 @@ const TEXT_FIELDS: Record<keyof ConcertFormValues, { label: string; type?: strin
   endDate: { label: "종료일", type: "date" },
   showTime: { label: "공연 시간", placeholder: "18:00 ~ 21:00" },
 };
-const IMAGE_FIELDS: Record<ConcertImageSlot, { label: string; field: "posterImageUrl" | "titleImageUrl" | "subtitleImageUrl" }> = {
-  poster: { label: "포스터(메인 배경)", field: "posterImageUrl" },
-  title: { label: "제목 이미지", field: "titleImageUrl" },
-  subtitle: { label: "부제 이미지", field: "subtitleImageUrl" },
+const IMAGE_FIELDS: Record<ConcertImageSlot, { label: string; field: "posterImageUrl" }> = {
+  poster: { label: "포스터(메인 배경 이미지)", field: "posterImageUrl" },
 };
 
 function ConcertForm({ concert }: { concert: Concert }) {
@@ -46,8 +45,6 @@ function ConcertForm({ concert }: { concert: Concert }) {
   });
   const alt: Record<ConcertImageSlot, string> = {
     poster: "공연 포스터",
-    title: concert.titleKo,
-    subtitle: concert.subtitle ?? concert.titleKo,
   };
   return (
     <div className="grid gap-6">
@@ -94,10 +91,13 @@ function ConcertForm({ concert }: { concert: Concert }) {
           imageUrl={concert[IMAGE_FIELDS[slot].field]}
           alt={alt[slot]}
           upload={(file) => uploadConcertImage(slot, file)}
+          remove={() => deleteConcertImage(slot)}
+          removeNote="동영상도 없으면 홈 배경이 비어 보입니다."
           onUploaded={() => queryClient.invalidateQueries({ queryKey: queryKeys.concert })}
           publicPath={PUBLIC_PAGE_PATHS.concert}
         />
       ))}
+      <PosterVideoField posterVideoUrl={concert.posterVideoUrl} />
     </div>
   );
 }
@@ -106,7 +106,7 @@ export function ConcertPageClient() {
   const query = useQuery({ queryKey: queryKeys.concert, queryFn: ({ signal }) => getConcert({ signal }) });
   return (
     <>
-      <PageHeader title="공연 기본 정보" description="공연 제목·일정과 메인 이미지를 관리합니다." />
+      <PageHeader title="공연 기본 정보" description="공연 제목·일정과 메인 배경(이미지·동영상)을 관리합니다." />
       {query.isPending ? (
         <LoadingState />
       ) : query.isError ? (

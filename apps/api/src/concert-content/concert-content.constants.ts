@@ -24,5 +24,17 @@ export type InfoCategory = (typeof INFO_CATEGORIES)[number];
 export const CONCERT_IMAGE_MAX_BYTES = 2 * 1024 * 1024;
 export const CONCERT_IMAGE_TOO_LARGE_MESSAGE =
   '이미지 크기는 2MB를 넘을 수 없습니다.';
-export const CONCERT_IMAGE_SLOTS = ['poster', 'title', 'subtitle'] as const;
+// 제목·부제 이미지는 더 이상 쓰지 않아 업로드 슬롯에서 뺐다(DB 컬럼은 남겨 둔다)
+export const CONCERT_IMAGE_SLOTS = ['poster'] as const;
+
+// 포스터 동영상. 홈 첫 화면에서 자동 재생되므로 용량을 작게 묶는다(모바일 데이터·첫 재생 속도).
+// 이 값은 어드민 화면(apps/admin concert-video.ts)과 같게 유지한다.
+export const POSTER_VIDEO_MAX_BYTES = 10 * 1024 * 1024;
+export const POSTER_VIDEO_TOO_LARGE_MESSAGE =
+  '동영상 크기는 10MB를 넘을 수 없습니다.';
+export const POSTER_VIDEO_REQUIRED_MESSAGE = '동영상 파일을 첨부해 주세요.';
+export const POSTER_VIDEO_UNSUPPORTED_MESSAGE =
+  'MP4 또는 WebM 동영상만 업로드할 수 있습니다.';
+// 10MB 전송 + 저장소 왕복. 이미지용 기본 10초로는 느린 회선에서 잘린다
+export const POSTER_VIDEO_UPLOAD_TIMEOUT_MS = 60_000;
 export const TICKET_IMAGE_SIDES = ['front', 'back'] as const;

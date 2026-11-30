@@ -11,7 +11,6 @@ describe("nav", () => {
       "공연 기본 정보",
       "공연장 정보",
       "일차별 공연",
-      "티켓 안내",
       "관람 유의사항",
     ]);
     expect(NAV_ITEMS[0]).toEqual({ href: "/team-setup", label: "팀 세팅" });
@@ -20,7 +19,6 @@ describe("nav", () => {
       { href: "/concert", group: "공연 콘텐츠" },
       { href: "/venue", group: "공연 콘텐츠" },
       { href: "/performance-days", group: "공연 콘텐츠" },
-      { href: "/ticket", group: "공연 콘텐츠" },
       { href: "/notice", group: "공연 콘텐츠" },
     ]);
   });

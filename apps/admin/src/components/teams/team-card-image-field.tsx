@@ -5,7 +5,8 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { ImageUploadControls } from "@/components/common/image-upload-controls";
 import { Label } from "@/components/ui/label";
-import { uploadTeamCardImage } from "@/lib/api/teams";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
+import { deleteTeamCardImage, uploadTeamCardImage } from "@/lib/api/teams";
 import type { ApiError } from "@/lib/api/errors";
 import type { Team } from "@/lib/api/types";
 import { queryKeys } from "@/lib/query-keys";
@@ -45,6 +46,7 @@ export function TeamCardImageField({ team }: { team: Team }) {
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [localError, setLocalError] = useState<string | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
 
   const mutation = useMutation<Team, ApiError, File>({
     mutationFn: (selected) => uploadTeamCardImage(team.id, selected, { timeoutMs: UPLOAD_TIMEOUT_MS }),
@@ -61,6 +63,16 @@ export function TeamCardImageField({ team }: { team: Team }) {
     return () => URL.revokeObjectURL(previewUrl);
   }, [previewUrl]);
 
+  // 삭제: 주소만 비운다. 팀·곡은 그대로이고 공개 사이트는 이미지 없는 팀을 대체 카드로 보여 준다
+  const removal = useMutation<Team, ApiError, void>({
+    mutationFn: () => deleteTeamCardImage(team.id),
+    onSuccess: (updated) => {
+      setCurrentUrl(updated.cardImageUrl);
+      setConfirmOpen(false);
+      void queryClient.invalidateQueries({ queryKey: queryKeys.teams });
+    },
+  });
+
   function clearSelection() {
     setFile(null);
     setPreviewUrl(null);
@@ -72,6 +84,7 @@ export function TeamCardImageField({ team }: { team: Team }) {
     const selected = event.target.files?.[0] ?? null;
     setLocalError(null);
     mutation.reset();
+    removal.reset();
 
     if (!selected) {
       setFile(null);
@@ -119,6 +132,9 @@ export function TeamCardImageField({ team }: { team: Team }) {
             uploading={mutation.isPending}
             fileDetail={file ? formatBytes(file.size) : undefined}
             size="sm"
+            hasImage={currentUrl !== null}
+            onRemove={() => setConfirmOpen(true)}
+            removing={removal.isPending}
             idleHint={
               <>
                 JPEG · PNG · WebP, 1MB 이하. 업로드는 아래 저장과 별개로 <strong className="font-medium">즉시 반영</strong>됩니다.
@@ -156,6 +172,22 @@ export function TeamCardImageField({ team }: { team: Team }) {
       ) : null}
 
       {mutation.isSuccess ? <p className="text-caption text-muted-foreground">이미지를 올렸습니다.</p> : null}
+      {removal.isSuccess ? <p className="text-caption text-muted-foreground">이미지를 삭제했습니다.</p> : null}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        onOpenChange={(open) => {
+          setConfirmOpen(open);
+          if (!open) removal.reset();
+        }}
+        title="카드뉴스 이미지를 삭제할까요?"
+        description={`'${team.teamName}' 팀의 카드뉴스 이미지 주소를 지웁니다. 팀과 곡은 그대로이고, 공개 사이트에는 팀명과 곡 목록이 담긴 대체 카드가 보입니다.`}
+        confirmLabel="삭제"
+        destructive
+        pending={removal.isPending}
+        errorMessages={removal.isError ? removal.error.messages : undefined}
+        onConfirm={() => removal.mutate()}
+      />
     </div>
   );
 }

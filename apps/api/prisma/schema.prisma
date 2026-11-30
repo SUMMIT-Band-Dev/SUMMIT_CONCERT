@@ -74,6 +74,7 @@ model Concert {
   endDate          DateTime @db.Date
   showTime         String
   posterImageUrl   String?
+  posterVideoUrl   String?
   titleImageUrl    String?
   subtitleImageUrl String?
   venueId          BigInt
