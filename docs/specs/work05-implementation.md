@@ -6,7 +6,7 @@
 >
 > 작성: 2026-10-17 · 기준 PRD: `docs/specs/prd-construction.md` (✅ 확정 사항 2026-10-17)
 >
-> **진행 (2026-10-27)**: T1~T6 완료·배포. T7은 단위 명세 `docs/specs/WORK05-T7.md`로 진행한다. 진행 표는 `.claude/rules/work-05-construction.md` "상태" 참조
+> **진행 (2026-10-27)**: T1~T6 완료·배포. T7은 단위 명세 `docs/specs/WORK05-T7.md`로 진행한다. 진행 표는 `.claude/rules/history/work-05-construction.md` "상태" 참조 (2026-11-30 work05 종료)
 
 ---
 
