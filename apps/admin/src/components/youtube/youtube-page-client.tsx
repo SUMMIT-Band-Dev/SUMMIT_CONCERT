@@ -1,7 +1,8 @@
 "use client";
 
 import { useId, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { useQueries, useQuery } from "@tanstack/react-query";
+import { Link2 } from "lucide-react";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
@@ -12,6 +13,7 @@ import { listTeams } from "@/lib/api/teams";
 import type { Song, Team } from "@/lib/api/types";
 import { queryKeys } from "@/lib/query-keys";
 import { checkYoutubeUrl } from "@/lib/youtube/youtube-url";
+import { AutoLinkDialog } from "./auto-link-dialog";
 import { ManualUrlDialog } from "./manual-url-dialog";
 
 /** 팀별 기존 곡 조회를 재사용한다. URL 저장 후 곡 관리 화면과 같은 캐시를 갱신한다. */
@@ -19,9 +21,20 @@ export function YoutubePageClient() {
   const [teamId, setTeamId] = useState("");
   const [onlyUnlinked, setOnlyUnlinked] = useState(false);
   const [editingSong, setEditingSong] = useState<Song | null>(null);
+  const [autoLinkOpen, setAutoLinkOpen] = useState(false);
   const filterId = useId();
   const teams = useQuery({ queryKey: queryKeys.teams, queryFn: ({ signal }) => listTeams({ signal }) });
   const visibleTeams = teams.data?.filter((team) => !teamId || team.id === teamId) ?? [];
+  // 아래 팀별 표와 같은 쿼리 키라 추가 요청 없이 캐시를 함께 쓴다. 자동 연결 대상(미연결 곡)을 세는 데 쓴다
+  const songQueries = useQueries({
+    queries: visibleTeams.map((team) => ({
+      queryKey: queryKeys.teamSongs(team.id),
+      queryFn: ({ signal }: { signal: AbortSignal }) => listTeamSongs(team.id, { signal }),
+    })),
+  });
+  const songsLoading = songQueries.some((query) => query.isPending);
+  const unlinkedSongs = songQueries.flatMap((query) => query.data ?? []).filter((song) => !song.youtubeUrl?.trim());
+  const scopeLabel = teamId ? `'${teams.data?.find((team) => team.id === teamId)?.teamName ?? "선택한 팀"}'의` : "전체 팀의";
 
   return (
     <>
@@ -48,6 +61,16 @@ export function YoutubePageClient() {
             <input type="checkbox" checked={onlyUnlinked} onChange={(event) => setOnlyUnlinked(event.target.checked)} />
             미연결 곡만 보기
           </label>
+          {songsLoading ? (
+            <span className="ml-auto text-small text-muted-foreground">곡을 불러오는 중…</span>
+          ) : unlinkedSongs.length > 0 ? (
+            <Button type="button" className="ml-auto" onClick={() => setAutoLinkOpen(true)}>
+              <Link2 aria-hidden="true" />
+              미연결 곡 자동 연결 ({unlinkedSongs.length}곡)
+            </Button>
+          ) : teams.isSuccess ? (
+            <span className="ml-auto text-small text-muted-foreground">모든 곡에 영상이 연결되어 있습니다.</span>
+          ) : null}
         </div>
         {teams.isPending ? <LoadingState /> : null}
         {teams.isError ? <ErrorState error={teams.error} onRetry={() => teams.refetch()} /> : null}
@@ -56,6 +79,7 @@ export function YoutubePageClient() {
           <TeamYoutubeSongs key={team.id} team={team} onlyUnlinked={onlyUnlinked} onEdit={setEditingSong} />
         ))}
       </div>
+      {autoLinkOpen ? <AutoLinkDialog songs={unlinkedSongs} scopeLabel={scopeLabel} onOpenChange={setAutoLinkOpen} /> : null}
       {editingSong ? (
         <ManualUrlDialog key={editingSong.id} song={editingSong} onOpenChange={(open) => !open && setEditingSong(null)} />
       ) : null}
