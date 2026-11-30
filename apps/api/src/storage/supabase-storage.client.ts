@@ -75,6 +75,7 @@ export class SupabaseStorageClient implements StorageClient {
     body,
     contentType,
     cacheControlSeconds,
+    timeoutMs,
   }: StorageUploadInput): Promise<void> {
     await this.request(
       `${this.baseUrl}/object/${this.bucketName}/${path}`,
@@ -93,6 +94,7 @@ export class SupabaseStorageClient implements StorageClient {
         body: new Uint8Array(body),
       },
       '이미지 업로드',
+      timeoutMs,
     );
   }
 
@@ -155,18 +157,19 @@ export class SupabaseStorageClient implements StorageClient {
     url: string,
     init: RequestInit,
     description: string,
+    timeoutMs: number = STORAGE_TIMEOUT_MS,
   ): Promise<Response> {
     let response: Response;
 
     try {
       response = await fetch(url, {
         ...init,
-        signal: AbortSignal.timeout(STORAGE_TIMEOUT_MS),
+        signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (error) {
       if (isTimeoutError(error)) {
         throw new StorageTimeoutError(
-          `${description} 요청이 ${STORAGE_TIMEOUT_MS}ms 안에 끝나지 않았습니다.`,
+          `${description} 요청이 ${timeoutMs}ms 안에 끝나지 않았습니다.`,
         );
       }
       throw new StorageRequestError(`${description} 요청에 실패했습니다.`);

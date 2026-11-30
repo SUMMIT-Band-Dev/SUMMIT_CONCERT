@@ -15,8 +15,7 @@ export interface ConcertResponse {
   endDate: string;
   showTime: string;
   posterImageUrl: string | null;
-  titleImageUrl: string | null;
-  subtitleImageUrl: string | null;
+  posterVideoUrl: string | null;
   venue: { id: string; name: string; address: string };
   updatedAt: string;
 }
@@ -64,8 +63,7 @@ export function toConcertResponse(
     endDate: row.endDate.toISOString().slice(0, 10),
     showTime: row.showTime,
     posterImageUrl: row.posterImageUrl,
-    titleImageUrl: row.titleImageUrl,
-    subtitleImageUrl: row.subtitleImageUrl,
+    posterVideoUrl: row.posterVideoUrl,
     venue: {
       id: row.venue.id.toString(),
       name: row.venue.name,

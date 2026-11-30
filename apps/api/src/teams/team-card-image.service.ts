@@ -102,6 +102,25 @@ export class TeamCardImageService {
     }
   }
 
+  /**
+   * 팀 카드뉴스 이미지 삭제 — DB 주소만 비운다. 저장소의 옛 파일은 교체 때와 같이 남겨 둔다.
+   * 공개 사이트는 이미지가 없는 팀을 '팀명·곡 목록' 대체 카드로 보여 준다.
+   */
+  async remove(teamId: bigint): Promise<TeamResponse> {
+    try {
+      const updated = await this.prisma.lineUp.update({
+        where: { id: teamId },
+        data: { cardImageUrl: null },
+      });
+      return toTeamResponse(updated);
+    } catch (error) {
+      if (isPrismaErrorCode(error, 'P2025')) {
+        throw new NotFoundException(TEAM_NOT_FOUND_MESSAGE);
+      }
+      throw error;
+    }
+  }
+
   private async upload(
     path: string,
     body: Buffer,

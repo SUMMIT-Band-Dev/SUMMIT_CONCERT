@@ -32,6 +32,7 @@ describe('공연 콘텐츠 응답 매퍼', () => {
       endDate: new Date('2028-03-01T00:00:00.000Z'),
       showTime: '18시',
       posterImageUrl: '/poster',
+      posterVideoUrl: null,
       titleImageUrl: null,
       subtitleImageUrl: null,
       venueId: venue.id,
@@ -46,8 +47,7 @@ describe('공연 콘텐츠 응답 매퍼', () => {
       endDate: '2028-03-01',
       showTime: '18시',
       posterImageUrl: '/poster',
-      titleImageUrl: null,
-      subtitleImageUrl: null,
+      posterVideoUrl: null,
       venue: { id: '9007199254740993', name: '공연장', address: '주소' },
       updatedAt: '2026-10-21T01:23:45.678Z',
     });

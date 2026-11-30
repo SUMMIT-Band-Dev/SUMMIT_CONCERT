@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeEvent, ReactNode, RefObject } from "react";
-import { Upload } from "lucide-react";
+import { Trash2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 interface ImageUploadControlsProps {
@@ -20,6 +20,14 @@ interface ImageUploadControlsProps {
   /** 파일을 고르기 전 안내(형식·크기 제한 등) */
   idleHint: ReactNode;
   size?: "default" | "sm";
+  /** 올릴 대상의 이름. 버튼 문구에 쓴다(기본 "이미지") */
+  noun?: string;
+  /** 이미 올린 파일이 있는지. 있으면 "업로드" 대신 "변경" 버튼이 보인다 */
+  hasImage?: boolean;
+  /** 있으면 올린 파일이 있을 때 "삭제" 버튼을 보여 준다. 누르면 호출자가 확인을 거쳐 지운다 */
+  onRemove?: () => void;
+  /** 삭제 요청 중 */
+  removing?: boolean;
   onSelect: (event: ChangeEvent<HTMLInputElement>) => void;
   onUpload: () => void;
   onCancel: () => void;
@@ -44,6 +52,10 @@ export function ImageUploadControls({
   fileDetail,
   idleHint,
   size = "default",
+  noun = "이미지",
+  hasImage = false,
+  onRemove,
+  removing = false,
   onSelect,
   onUpload,
   onCancel,
@@ -71,11 +83,17 @@ export function ImageUploadControls({
         </>
       ) : (
         <>
-          <div>
-            <Button type="button" size={size} disabled={uploading || checking} onClick={() => inputRef.current?.click()}>
+          <div className="flex flex-wrap items-center gap-2">
+            <Button type="button" size={size} disabled={uploading || checking || removing} onClick={() => inputRef.current?.click()}>
               <Upload aria-hidden="true" />
-              {checking ? "파일 확인 중…" : "이미지 업로드"}
+              {checking ? "파일 확인 중…" : hasImage ? `${noun} 변경` : `${noun} 업로드`}
             </Button>
+            {hasImage && onRemove ? (
+              <Button type="button" size={size} variant="outline" disabled={uploading || checking || removing} onClick={onRemove}>
+                <Trash2 aria-hidden="true" />
+                {removing ? "삭제 중…" : `${noun} 삭제`}
+              </Button>
+            ) : null}
           </div>
           <p className="text-caption text-muted-foreground">{idleHint}</p>
         </>

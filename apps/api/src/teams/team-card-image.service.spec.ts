@@ -316,3 +316,38 @@ describe('TeamCardImageService — 보상 삭제', () => {
     expect(logged).not.toContain('apikey');
   });
 });
+
+describe('TeamCardImageService — 삭제', () => {
+  it('카드 이미지 주소만 null로 비우고 저장소는 건드리지 않는다', async () => {
+    const harness = createHarness();
+    harness.update.mockResolvedValueOnce(teamRow(null));
+
+    const result = await harness.service.remove(TEAM_ID);
+
+    expect(harness.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: TEAM_ID },
+      data: { cardImageUrl: null },
+    });
+    expect(result.cardImageUrl).toBeNull();
+    expect(harness.storage.upload).not.toHaveBeenCalled();
+    expect(harness.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('없는 팀(P2025)은 404로 바꾼다', async () => {
+    const harness = createHarness();
+    harness.update.mockRejectedValueOnce(
+      Object.assign(new Error('없음'), { code: 'P2025' }),
+    );
+
+    await expect(harness.service.remove(TEAM_ID)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+  });
+
+  it('그 밖의 DB 오류는 그대로 올린다', async () => {
+    const harness = createHarness();
+    harness.update.mockRejectedValueOnce(new Error('연결 끊김'));
+
+    await expect(harness.service.remove(TEAM_ID)).rejects.toThrow('연결 끊김');
+  });
+});

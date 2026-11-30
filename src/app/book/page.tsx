@@ -90,7 +90,7 @@ function LineupNames({ names, freeText }: { names: string[] | null; freeText: st
         {names.map((teamName, index) => (
           <li
             key={`${teamName}-${index}`}
-            className="break-keep rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-center text-[16px] font-medium leading-snug text-white md:text-[17px]"
+            className="break-keep rounded-full border border-sky-200/35 bg-linear-to-b from-sky-300/30 to-indigo-400/30 px-4 py-1.5 text-center text-[16px] font-semibold leading-snug text-sky-50 shadow-[0_2px_14px_rgba(125,170,255,0.28)] backdrop-blur-sm md:text-[17px]"
           >
             {teamName}
           </li>

@@ -1,5 +1,6 @@
 import {
   Controller,
+  Delete,
   Param,
   Put,
   UploadedFile,
@@ -29,7 +30,7 @@ export class TeamCardImageController {
 
   /**
    * `TeamsController`의 `@Patch(':id')`와 경로 모양이 겹치지만 메서드(PUT)와 하위 세그먼트가
-   * 달라 충돌하지 않는다. 이미지 삭제는 MVP 스코프 밖이라 만들지 않는다(교체로 대응).
+   * 달라 충돌하지 않는다. 삭제(DELETE)는 QA 4차에서 추가했다.
    */
   @Put(':id/card-image')
   @UseInterceptors(CardImageUploadInterceptor)
@@ -38,5 +39,10 @@ export class TeamCardImageController {
     @UploadedFile() file?: UploadedImageFile,
   ): Promise<TeamResponse> {
     return this.cardImageService.replace(id, file);
+  }
+
+  @Delete(':id/card-image')
+  remove(@Param('id', ParseBigIntPipe) id: bigint): Promise<TeamResponse> {
+    return this.cardImageService.remove(id);
   }
 }

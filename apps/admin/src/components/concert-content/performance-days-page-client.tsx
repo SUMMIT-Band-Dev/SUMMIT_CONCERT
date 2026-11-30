@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { listPerformanceDays, updatePerformanceDay, uploadTimetableImage } from "@/lib/api/concert-content";
+import { deleteTimetableImage, listPerformanceDays, updatePerformanceDay, uploadTimetableImage } from "@/lib/api/concert-content";
 import type { PerformanceDay } from "@/lib/api/types";
 import {
   performanceDaySchema,
@@ -130,6 +130,7 @@ function PerformanceDayCard({ day }: { day: PerformanceDay }) {
           imageUrl={day.timetableImageUrl}
           alt={`${day.dayLabel} 타임 테이블`}
           upload={(file) => uploadTimetableImage(day.dayKey, file)}
+          remove={() => deleteTimetableImage(day.dayKey)}
           onUploaded={() => queryClient.invalidateQueries({ queryKey: queryKeys.performanceDays })}
           publicPath={PUBLIC_PAGE_PATHS.performanceDays}
         />

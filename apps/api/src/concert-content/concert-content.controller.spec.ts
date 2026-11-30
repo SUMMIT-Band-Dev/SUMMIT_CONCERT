@@ -20,6 +20,7 @@ import { TeamsModule } from '../teams/teams.module.js';
 import type { ConcertContentService } from './concert-content.service.js';
 import type { ConcertImageService } from './concert-image.service.js';
 import { ConcertImageUploadInterceptor } from './concert-image-upload.interceptor.js';
+import { ConcertVideoUploadInterceptor } from './concert-video-upload.interceptor.js';
 import { GeocodingModule } from '../geocoding/geocoding.module.js';
 import type { GeocodingService } from '../geocoding/geocoding.service.js';
 
@@ -49,10 +50,22 @@ describe('공연 콘텐츠 라우트와 인증 메타데이터', () => {
       const handlers = Object.getOwnPropertyNames(prototype).filter(
         (name) => name !== 'constructor',
       );
-      const extra =
-        controller === InfoSectionsController
-          ? []
-          : [controller === VenueController ? 'geocode' : 'replaceImage'];
+      const EXTRA_HANDLERS = new Map<unknown, string[]>([
+        [
+          ConcertController,
+          [
+            'replaceImage',
+            'removeImage',
+            'replacePosterVideo',
+            'removePosterVideo',
+          ],
+        ],
+        [VenueController, ['geocode']],
+        [PerformanceDaysController, ['replaceImage', 'removeImage']],
+        [TicketController, ['replaceImage']],
+        [InfoSectionsController, []],
+      ]);
+      const extra = EXTRA_HANDLERS.get(controller) ?? [];
       expect(handlers.sort()).toEqual([getMethod, 'update', ...extra].sort());
       expect(Reflect.getMetadata(PATH_METADATA, prototype[getMethod])).toBe(
         '/',
@@ -205,5 +218,75 @@ describe('공연 콘텐츠 라우트와 인증 메타데이터', () => {
     expect(Reflect.getMetadata('imports', ConcertContentModule)).toContain(
       GeocodingModule,
     );
+  });
+});
+
+describe('삭제·동영상 라우트 메타데이터', () => {
+  const concertProto = ConcertController.prototype as unknown as Record<
+    string,
+    object
+  >;
+  const daysProto = PerformanceDaysController.prototype as unknown as Record<
+    string,
+    object
+  >;
+
+  it.each([
+    [concertProto, 'removeImage', 'images/:slot'],
+    [concertProto, 'removePosterVideo', 'poster-video'],
+    [daysProto, 'removeImage', ':dayKey/timetable-image'],
+  ])(
+    'DELETE 핸들러는 경로와 메서드가 맞고 인증을 요구한다',
+    (proto, name, path) => {
+      expect(Reflect.getMetadata(METHOD_METADATA, proto[name])).toBe(
+        RequestMethod.DELETE,
+      );
+      expect(Reflect.getMetadata(PATH_METADATA, proto[name])).toBe(path);
+      expect(Reflect.getMetadata(IS_PUBLIC_KEY, proto[name])).toBeUndefined();
+      expect(
+        Reflect.getMetadata(INTERCEPTORS_METADATA, proto[name]),
+      ).toBeUndefined();
+    },
+  );
+
+  it('포스터 동영상 업로드는 PUT이고 동영상 전용 인터셉터를 쓴다(이미지 인터셉터가 아니다)', () => {
+    const handler = concertProto.replacePosterVideo;
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(
+      RequestMethod.PUT,
+    );
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe('poster-video');
+    expect(Reflect.getMetadata(INTERCEPTORS_METADATA, handler)).toEqual([
+      ConcertVideoUploadInterceptor,
+    ]);
+    expect(
+      Reflect.getMetadata(INTERCEPTORS_METADATA, concertProto.replaceImage),
+    ).toEqual([ConcertImageUploadInterceptor]);
+  });
+
+  it('컨트롤러가 삭제 요청을 서비스 메서드로 그대로 전달한다', async () => {
+    const images = {
+      removeConcertImage: vi.fn(),
+      removePosterVideo: vi.fn(),
+      removeTimetable: vi.fn(),
+      replacePosterVideo: vi.fn(),
+    };
+    const imageService = images as unknown as ConcertImageService;
+    const concert = new ConcertController(
+      {} as ConcertContentService,
+      imageService,
+    );
+    const days = new PerformanceDaysController(
+      {} as ConcertContentService,
+      imageService,
+    );
+    const file = { buffer: Buffer.alloc(1), size: 1 };
+    await concert.removeImage('poster');
+    await concert.removePosterVideo();
+    await concert.replacePosterVideo(file);
+    await days.removeImage('day1');
+    expect(images.removeConcertImage).toHaveBeenCalledExactlyOnceWith('poster');
+    expect(images.removePosterVideo).toHaveBeenCalledOnce();
+    expect(images.replacePosterVideo).toHaveBeenCalledExactlyOnceWith(file);
+    expect(images.removeTimetable).toHaveBeenCalledExactlyOnceWith('day1');
   });
 });

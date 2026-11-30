@@ -66,8 +66,7 @@ export interface Concert {
   endDate: string;
   showTime: string;
   posterImageUrl: string | null;
-  titleImageUrl: string | null;
-  subtitleImageUrl: string | null;
+  posterVideoUrl: string | null;
   venue: { id: string; name: string; address: string };
   updatedAt: string;
 }

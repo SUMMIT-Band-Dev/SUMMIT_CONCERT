@@ -11,6 +11,7 @@ import {
 import { PrismaService } from '../prisma/prisma.service.js';
 import { isPrismaErrorCode } from '../common/prisma-error.js';
 import { detectImageFormat } from '../storage/image-type.js';
+import { detectVideoFormat } from '../storage/video-type.js';
 import {
   STORAGE_CLIENT,
   StorageTimeoutError,
@@ -31,6 +32,9 @@ import {
   CONCERT_IMAGE_SLOTS,
   CONTENT_BASE_ROW_NOT_FOUND,
   PERFORMANCE_DAY_NOT_FOUND,
+  POSTER_VIDEO_REQUIRED_MESSAGE,
+  POSTER_VIDEO_UNSUPPORTED_MESSAGE,
+  POSTER_VIDEO_UPLOAD_TIMEOUT_MS,
   TICKET_IMAGE_SIDES,
 } from './concert-content.constants.js';
 import {
@@ -41,13 +45,27 @@ import {
 
 type ConcertSlot = (typeof CONCERT_IMAGE_SLOTS)[number];
 type TicketSide = (typeof TICKET_IMAGE_SIDES)[number];
-const CONCERT_COLUMNS: Record<
-  ConcertSlot,
-  'posterImageUrl' | 'titleImageUrl' | 'subtitleImageUrl'
-> = {
+const CONCERT_COLUMNS: Record<ConcertSlot, 'posterImageUrl'> = {
   poster: 'posterImageUrl',
-  title: 'titleImageUrl',
-  subtitle: 'subtitleImageUrl',
+};
+
+/** 형식 판별과 오류 문구. 이미지와 동영상이 같은 업로드 흐름(replace)을 쓰되 규칙만 갈아 끼운다 */
+interface MediaRules {
+  detect: (buffer: Buffer) => { mimeType: string; extension: string } | null;
+  requiredMessage: string;
+  unsupportedMessage: string;
+  timeoutMs?: number;
+}
+const IMAGE_RULES: MediaRules = {
+  detect: detectImageFormat,
+  requiredMessage: CARD_IMAGE_REQUIRED_MESSAGE,
+  unsupportedMessage: CARD_IMAGE_UNSUPPORTED_MESSAGE,
+};
+const VIDEO_RULES: MediaRules = {
+  detect: detectVideoFormat,
+  requiredMessage: POSTER_VIDEO_REQUIRED_MESSAGE,
+  unsupportedMessage: POSTER_VIDEO_UNSUPPORTED_MESSAGE,
+  timeoutMs: POSTER_VIDEO_UPLOAD_TIMEOUT_MS,
 };
 const TICKET_COLUMNS: Record<TicketSide, 'frontImageUrl' | 'backImageUrl'> = {
   front: 'frontImageUrl',
@@ -95,6 +113,96 @@ export class ConcertImageService {
           })
         )?.[column],
     });
+  }
+
+  /** 포스터 동영상 교체. 이미지 포스터와 별개 컬럼이라 서로 영향을 주지 않는다 */
+  async replacePosterVideo(file: UploadedImageFile | undefined) {
+    return this.replace(
+      file,
+      {
+        prefix: 'concert/poster-video',
+        tag: 'concert',
+        notFound: CONTENT_BASE_ROW_NOT_FOUND,
+        exists: async () => {
+          const row = await this.prisma.concert.findUnique({
+            where: { id: 1n },
+            include: { venue: true },
+          });
+          return Boolean(row?.venue);
+        },
+        update: async (url) =>
+          toConcertResponse(
+            await this.prisma.concert.update({
+              where: { id: 1n },
+              data: { posterVideoUrl: url },
+              include: { venue: true },
+            }),
+          ),
+        readUrl: async () =>
+          (
+            await this.prisma.concert.findUnique({
+              where: { id: 1n },
+              select: { posterVideoUrl: true },
+            })
+          )?.posterVideoUrl,
+      },
+      VIDEO_RULES,
+    );
+  }
+
+  /** 공연 이미지(포스터) 삭제 — 주소만 비운다. 저장소의 옛 파일은 교체 때와 같이 남겨 둔다 */
+  async removeConcertImage(slot: string) {
+    if (!CONCERT_IMAGE_SLOTS.includes(slot as ConcertSlot))
+      throw new BadRequestException('지원하지 않는 이미지 위치입니다.');
+    const column = CONCERT_COLUMNS[slot as ConcertSlot];
+    return this.clear('concert', CONTENT_BASE_ROW_NOT_FOUND, async () =>
+      toConcertResponse(
+        await this.prisma.concert.update({
+          where: { id: 1n },
+          data: { [column]: null },
+          include: { venue: true },
+        }),
+      ),
+    );
+  }
+
+  async removePosterVideo() {
+    return this.clear('concert', CONTENT_BASE_ROW_NOT_FOUND, async () =>
+      toConcertResponse(
+        await this.prisma.concert.update({
+          where: { id: 1n },
+          data: { posterVideoUrl: null },
+          include: { venue: true },
+        }),
+      ),
+    );
+  }
+
+  async removeTimetable(dayKey: string) {
+    if (!DAY_PATTERN.test(dayKey))
+      throw new NotFoundException(PERFORMANCE_DAY_NOT_FOUND);
+    return this.clear(
+      'performance-days',
+      PERFORMANCE_DAY_NOT_FOUND,
+      async () => {
+        const row = await this.prisma.performanceDay.update({
+          where: { dayKey },
+          data: { timetableImageUrl: null },
+        });
+        const teams = await this.prisma.lineUp.findMany({
+          where: { day: dayKey },
+          orderBy: [
+            { performanceOrder: { sort: 'asc', nulls: 'last' } },
+            { id: 'asc' },
+          ],
+          select: { teamName: true },
+        });
+        return toPerformanceDayResponse(
+          row,
+          teams.map((team) => team.teamName),
+        );
+      },
+    );
   }
 
   async replaceTicket(side: string, file: UploadedImageFile | undefined) {
@@ -171,6 +279,23 @@ export class ConcertImageService {
     });
   }
 
+  // 삭제는 DB 주소만 비운다(저장소 호출 없음). 행이 없으면 404, 성공하면 공개 사이트 캐시를 비운다.
+  private async clear<T>(
+    tag: ContentTag,
+    notFound: string,
+    update: () => Promise<T>,
+  ) {
+    let data: T;
+    try {
+      data = await update();
+    } catch (error) {
+      if (isPrismaErrorCode(error, 'P2025'))
+        throw new NotFoundException(notFound);
+      throw error;
+    }
+    return { data, revalidated: await this.revalidation.revalidate([tag]) };
+  }
+
   // 외부 I/O 동안 트랜잭션·잠금을 잡지 않는다. 옛 객체는 교체 후에도 유지한다.
   private async replace<T>(
     file: UploadedImageFile | undefined,
@@ -182,11 +307,12 @@ export class ConcertImageService {
       update: (url: string) => Promise<T>;
       readUrl: () => Promise<string | null | undefined>;
     },
+    rules: MediaRules = IMAGE_RULES,
   ) {
     if (!file || file.size === 0)
-      throw new BadRequestException(CARD_IMAGE_REQUIRED_MESSAGE);
-    const format = detectImageFormat(file.buffer);
-    if (!format) throw new BadRequestException(CARD_IMAGE_UNSUPPORTED_MESSAGE);
+      throw new BadRequestException(rules.requiredMessage);
+    const format = rules.detect(file.buffer);
+    if (!format) throw new BadRequestException(rules.unsupportedMessage);
     if (!(await target.exists())) throw new NotFoundException(target.notFound);
     const path = `${target.prefix}/${randomUUID()}.${format.extension}`;
     try {
@@ -195,6 +321,7 @@ export class ConcertImageService {
         body: file.buffer,
         contentType: format.mimeType,
         cacheControlSeconds: CARD_IMAGE_CACHE_CONTROL_SECONDS,
+        timeoutMs: rules.timeoutMs,
       });
     } catch (error) {
       if (error instanceof StorageTimeoutError) {

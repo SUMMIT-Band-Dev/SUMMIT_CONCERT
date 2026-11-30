@@ -13,6 +13,8 @@ export interface StorageUploadInput {
   /** 매직바이트로 판별한 값. 업로드 파일명에서 오지 않는다 */
   contentType: string;
   cacheControlSeconds: number;
+  /** 요청 타임아웃(ms). 비우면 기본값(이미지 기준 10초). 동영상처럼 큰 파일은 더 길게 준다 */
+  timeoutMs?: number;
 }
 
 /** 버킷 설정 확인용(스모크 체크). 실제 스펙이 제안 스펙과 맞는지 대조하는 데 쓴다. */

@@ -6,8 +6,7 @@ export type ConcertContent = {
   endDate: string;
   showTime: string;
   posterImageUrl: string | null;
-  titleImageUrl: string | null;
-  subtitleImageUrl: string | null;
+  posterVideoUrl: string | null;
 };
 
 export type VenueContent = {
