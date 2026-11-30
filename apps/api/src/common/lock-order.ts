@@ -17,8 +17,14 @@
  * | --- | --- | --- |
  * | `POST /teams/:id/songs` (곡 등록) | Line Up `FOR NO KEY UPDATE` → Setlist INSERT | 1→2 |
  * | `PATCH /songs/:id` (곡 수정) | Line Up → Setlist UPDATE | 1→2 |
+ * | `DELETE /songs/:id` (곡 삭제) | Line Up `FOR NO KEY UPDATE` → Setlist DELETE·UPDATE | 1→2 |
+ * | `PATCH /teams/:teamId/songs/reorder` (곡 재정렬) | Line Up `FOR NO KEY UPDATE` → Setlist UPDATE | 1→2 |
+ * | `POST /team-setup/apply` | advisory lock → Line Up 전체 `FOR UPDATE` → Setlist DELETE·UPDATE·INSERT → Line Up DELETE·UPDATE·INSERT | 1→2 |
  * | `PUT /songs/:id/youtube-url` (F025) | Setlist UPDATE 만 | 2 |
  * | `DELETE /songs/:id/youtube-url` (F025) | Setlist UPDATE 만 | 2 |
+ *
+ * 팀 세팅 반영의 Line Up 행은 2단계에서 이미 잠겨 있어 이후 Line Up 쓰기는 새 잠금 대기를 만들지 않는다.
+ * advisory lock은 이 경로만 잡으므로 다른 경로와 순환 대기가 생기지 않는다.
  *
  * ## 데드락이 불가능한 이유
  *

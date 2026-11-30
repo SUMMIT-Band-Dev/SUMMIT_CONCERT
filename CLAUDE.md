@@ -26,7 +26,7 @@
 
 | 단계   | 작업                                                       | 상태                                                                                   | 상세 문서                                       |
 | ------ | ---------------------------------------------------------- | -------------------------------------------------------------------------------------- | ----------------------------------------------- |
-| work06 | 팀 세팅(큐시트 엑셀 일괄 반영) + 곡 관리 보강 (어드민)    | **진행 중 (2026-11-28 착수)** — T1 완료·배포(2026-11-30), T2 진행 · 단위 명세 T1~T5 직렬 진행 · PRD: `docs/specs/prd-team-setup.md` | `.claude/rules/work-06-team-setup.md`           |
+| work06 | 팀 세팅(큐시트 엑셀 일괄 반영) + 곡 관리 보강 (어드민)    | **진행 중 (2026-11-28 착수)** — T1~T4 완료·배포(2026-12-01), T5 진행 · 단위 명세 T1~T5 직렬 진행 · PRD: `docs/specs/prd-team-setup.md` | `.claude/rules/work-06-team-setup.md`           |
 | work05 | 공연 콘텐츠 관리 확장 + 유튜브 연결 관리 단순화 (어드민)  | 종료 (2026-11-30) — T1~T7 완료·배포 · PRD: `docs/specs/prd-construction.md` · 구현 명세: `docs/specs/work05-implementation.md` | `.claude/rules/history/work-05-construction.md` |
 | work01 | 리팩토링 (웹 성능 지표 개선)                               | 우선순위 1~4 완료, 5~7(정리 작업 · `@vercel/analytics` · 라우트 리네이밍) 잔여         | `.claude/rules/history/work-01-refactoring.md`  |
 | work04 | 어드민 페이지 기능 수정                                    | 종료 — 범위를 work05로 이관                                                            | `.claude/rules/history/work-04-admin.md`        |
@@ -205,7 +205,7 @@ apps/
 | 저장소의 `dist/` 폴더       | 빌드 산물이 커밋됨; 저장소 크기 비대화                  | 5        | 정리 작업               |
 | Supabase Free Tier 일시중지 | 비활성 기간 경과 시 데이터 접근 중단                    | 4        | 운영 위험 요소          |
 | 분석 기능 미설치            | Vercel Analytics가 설치되지 않음                        | 4        | H2 공연 시즌에 필요     |
-| 공개 사이트 팀·곡 순서      | `/setlist`·`/event-goods`·홈 캐러셀이 팀·곡을 `id` 순으로 정렬 — 어드민의 공연 순서·곡 순서가 반영되지 않음 | -        | work06 T3에서 수정 예정 |
+| 공개 사이트 팀·곡 순서      | `/setlist`·`/event-goods`·홈 캐러셀이 팀·곡을 `id` 순으로 정렬 — 어드민의 공연 순서·곡 순서가 반영되지 않음 | -        | 해결됨 (work06 T3, 2026-12-01 main 배포 — 쿼리는 그대로, 메모리 정렬) |
 
 **Lighthouse 성능 기준선** (모바일, navigation, incognito, 2026-08-30):
 

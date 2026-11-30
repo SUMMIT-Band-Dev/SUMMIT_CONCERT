@@ -56,6 +56,7 @@ src/
 | 헬스체크 | `GET /health`, `GET /health/db` | 서버 상태, DB 상태 |
 | 팀 | `GET·POST /teams`, `PATCH /teams/reorder`, `PATCH /teams/:id`, `PUT /teams/:id/card-image` | 조회, 등록, 순서 재정렬, 수정, 카드 이미지 |
 | 곡 | `GET·POST /teams/:teamId/songs`, `PATCH /teams/:teamId/songs/reorder`, `PATCH·DELETE /songs/:id` | 팀별 조회, 등록, 순서 재정렬, 수정, 삭제 |
+| 팀 세팅 | `POST /team-setup/preview`, `POST /team-setup/apply` | 일괄 반영 미리보기, 삭제 대상 대조 후 반영 |
 | 앨범 커버 | `GET /songs/:id/album-cover/candidates`, `PUT /songs/:id/album-cover` | iTunes 후보 검색, 선택 저장 |
 | 유튜브 | `PUT·DELETE /songs/:id/youtube-url` | 영상 연결, 해제 |
 | 공연 | `GET·PUT /concert`, `PUT /concert/images/:slot` | 기본 정보, 메인 이미지 |

@@ -4,6 +4,7 @@ import { findNavItem, isNavActive, NAV_ITEMS } from "./nav";
 describe("nav", () => {
   it("기존 메뉴 뒤에 공연 콘텐츠 메뉴를 명세 순서대로 둔다", () => {
     expect(NAV_ITEMS.map((item) => item.label)).toEqual([
+      "팀 세팅",
       "팀 관리",
       "곡 관리",
       "유튜브 연결 관리",
@@ -13,8 +14,9 @@ describe("nav", () => {
       "티켓 안내",
       "관람 유의사항",
     ]);
-    expect(NAV_ITEMS.slice(0, 3).every((item) => item.group === undefined)).toBe(true);
-    expect(NAV_ITEMS.slice(3).map(({ href, group }) => ({ href, group }))).toEqual([
+    expect(NAV_ITEMS[0]).toEqual({ href: "/team-setup", label: "팀 세팅" });
+    expect(NAV_ITEMS.slice(0, 4).every((item) => item.group === undefined)).toBe(true);
+    expect(NAV_ITEMS.slice(4).map(({ href, group }) => ({ href, group }))).toEqual([
       { href: "/concert", group: "공연 콘텐츠" },
       { href: "/venue", group: "공연 콘텐츠" },
       { href: "/performance-days", group: "공연 콘텐츠" },
