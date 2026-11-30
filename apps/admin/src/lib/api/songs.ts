@@ -96,3 +96,48 @@ export function updateAlbumCover(
 ): Promise<Song> {
   return apiRequest<Song>(`/songs/${encodeURIComponent(songId)}/album-cover`, { method: "PUT", body: { url }, ...options });
 }
+
+/** 미러링: apps/api/src/album-cover/album-cover-auto-fill.service.ts `AutoFillItem` */
+export type AutoFillStatus = "filled" | "skipped" | "no_result" | "error";
+
+export interface AutoFillItem {
+  songId: string;
+  status: AutoFillStatus;
+  /** 반영한 커버 주소(600x600). `filled`일 때만 값이 있다 */
+  albumCoverUrl: string | null;
+  /** 커버를 가져온 트랙·가수·앨범. 곡과 맞는지 사람이 확인하는 근거다 */
+  trackName: string | null;
+  artistName: string | null;
+  collectionName: string | null;
+  /** 곡 제목과 가수가 모두 맞으면 true. false인 반영은 틀렸을 가능성이 커서 확인이 필요하다 */
+  matched: boolean;
+  /** `skipped`·`no_result`·`error`의 이유 */
+  message: string | null;
+}
+
+/** 미러링: apps/api/src/album-cover/album-cover-auto-fill.service.ts `AutoFillResponse` */
+export interface AutoFillResponse {
+  items: AutoFillItem[];
+  /** 호출 상한에 걸려 남은 곡을 처리하지 않고 멈췄는지. 끝까지 처리했으면 null */
+  stopped: "rate_limit" | null;
+  /** `stopped`일 때, 몇 초 뒤에 이어서 보내면 되는지 */
+  retryAfterSeconds: number | null;
+}
+
+/**
+ * POST /album-cover/auto-fill. 앨범 커버가 없는 곡을 iTunes에서 검색해 채운다.
+ *
+ * 한 번에 최대 10곡이고(서버 상한), iTunes 호출이 분당 15회로 묶여 있어 상한에 걸리면 `stopped`와 기다릴 시간을 준다.
+ * 곡마다 외부 검색을 하므로 타임아웃은 넉넉히 잡는다.
+ */
+export function autoFillAlbumCovers(
+  songIds: string[],
+  options: Pick<ApiRequestOptions, "signal"> = {},
+): Promise<AutoFillResponse> {
+  return apiRequest<AutoFillResponse>("/album-cover/auto-fill", {
+    method: "POST",
+    body: { songIds },
+    timeoutMs: 60_000,
+    ...options,
+  });
+}
