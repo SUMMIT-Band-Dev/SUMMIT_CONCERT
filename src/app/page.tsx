@@ -28,20 +28,39 @@ export default async function Home() {
         <div className="relative z-10">
           <SiteHeader />
           <div>
-            <section className="relative h-[100svh] min-h-182 overflow-visible bg-black md:min-h-190 lg:min-h-205">
-              <div className="hero-poster-media pointer-events-none absolute inset-x-0 top-0 z-0 w-full">
+            <section className="relative bg-black">
+              {/*
+                포스터는 글자까지 들어 있는 완성된 한 장이라 자르거나 키우지 않고 전체가 화면 안에 들어오게 둔다.
+                모바일은 가로 폭에, 넓은 화면은 화면 높이에 맞추고(가로세로 비율 유지) 남는 양옆은 같은 포스터를 흐리게 깐 배경으로 채운다.
+                제목·장소·날짜·예매 버튼은 포스터를 가리지 않도록 아래에 둔다.
+              */}
+              <div className="hero-poster-media pointer-events-none relative z-0 overflow-hidden pt-16 md:pt-21 lg:pt-25.5">
                 {concert.posterImageUrl ? (
-                  <Image
-                    src={concert.posterImageUrl}
-                    alt="여름 공연 포스터 배경"
-                    width={835}
-                    height={1024}
-                    priority
-                    sizes="100vw"
-                    className="h-[100svh] w-full object-cover object-top md:h-auto md:object-contain"
-                  />
+                  <>
+                    {/* 장식용 배경이라 아주 작은 크기로만 받는다 */}
+                    <Image
+                      src={concert.posterImageUrl}
+                      alt=""
+                      aria-hidden="true"
+                      width={64}
+                      height={80}
+                      sizes="64px"
+                      loading="eager"
+                      fetchPriority="low"
+                      className="absolute inset-0 size-full scale-125 object-cover opacity-90 blur-2xl"
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-24 bg-linear-to-b from-transparent to-black" />
+                    <Image
+                      src={concert.posterImageUrl}
+                      alt={`${concert.titleKo} 포스터`}
+                      width={1080}
+                      height={1350}
+                      priority
+                      sizes="(min-width: 768px) 50vw, 100vw"
+                      className="relative mx-auto block h-auto w-full object-contain md:h-[max(24rem,calc(100svh-22rem))] md:w-auto md:max-w-full"
+                    />
+                  </>
                 ) : null}
-                <div className="absolute inset-x-0 bottom-0 h-[56svh] bg-linear-to-b from-transparent via-black/70 to-black md:h-[62svh] lg:h-[68svh]" />
               </div>
               <div className="pointer-events-none absolute inset-x-0 top-[31svh] z-20 flex flex-col items-center justify-center gap-3 md:top-[15svh] md:gap-4 lg:top-[24svh] lg:gap-8">
                 {concert.titleImageUrl ? (
@@ -68,7 +87,7 @@ export default async function Home() {
                 ) : null}
               </div>
 
-              <div className="absolute z-20 inset-x-0 bottom-[10svh] w-full px-5 pb-8 text-white md:bottom-0 md:px-8 md:pb-10 lg:px-12 lg:pb-30">
+              <div className="relative z-20 w-full px-5 pb-10 pt-8 text-white md:px-8 md:pb-12 md:pt-10 lg:px-12 lg:pb-14 lg:pt-8">
                 <article className="mx-auto flex w-full max-w-176.25 flex-col items-center text-center">
                   <FadeInUp delay={0.18}>
                     <h1
