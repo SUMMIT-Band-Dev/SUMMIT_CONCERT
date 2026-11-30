@@ -9,7 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { reorderTeams } from "@/lib/api/teams";
-import type { Team } from "@/lib/api/types";
+import type { Team, TeamListItem } from "@/lib/api/types";
+import { moveId } from "@/lib/reorder";
 import type { ApiError } from "@/lib/api/errors";
 import { queryKeys } from "@/lib/query-keys";
 import { formatDayLabel, UNASSIGNED_DAY_KEY } from "@/lib/teams/group-by-day";
@@ -38,10 +39,13 @@ export function TeamDayTable({ day, teams, onEdit }: TeamDayTableProps) {
   const mutation = useMutation<Team[], ApiError, string[]>({
     mutationFn: (teamIds) => reorderTeams({ day, teamIds }),
     onSuccess: (reordered) => {
-      queryClient.setQueryData<Team[]>(queryKeys.teams, (current) => {
+      queryClient.setQueryData<TeamListItem[]>(queryKeys.teams, (current) => {
         if (!current) return current;
         const others = current.filter((team) => team.day !== day);
-        return [...others, ...reordered];
+        return [...others, ...reordered.map((team) => ({
+          ...team,
+          songCount: current.find((item) => item.id === team.id)?.songCount ?? 0,
+        }))];
       });
     },
     onSettled: () => setPendingOrderIds(null),
@@ -51,15 +55,9 @@ export function TeamDayTable({ day, teams, onEdit }: TeamDayTableProps) {
 
   function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
-    if (!over || active.id === over.id) return;
-
-    const fromIndex = orderedIds.indexOf(String(active.id));
-    const toIndex = orderedIds.indexOf(String(over.id));
-    if (fromIndex === -1 || toIndex === -1) return;
-
-    const nextIds = [...orderedIds];
-    nextIds.splice(fromIndex, 1);
-    nextIds.splice(toIndex, 0, String(active.id));
+    if (!over || mutation.isPending) return;
+    const nextIds = moveId(orderedIds, String(active.id), String(over.id));
+    if (!nextIds) return;
 
     setPendingOrderIds(nextIds);
     mutation.mutate(nextIds);

@@ -5,6 +5,8 @@ import { useQuery } from "@tanstack/react-query";
 import { PageHeader } from "@/components/layout/page-header";
 import { EmptyState, ErrorState, LoadingState } from "@/components/layout/page-states";
 import { SplitPanel } from "@/components/layout/split-panel";
+import { StatusBadge as Badge } from "@/components/ui/badge";
+import { isExpectedSongCount } from "@/lib/songs/song-count";
 import { listTeams } from "@/lib/api/teams";
 import type { Song, Team } from "@/lib/api/types";
 import { queryKeys } from "@/lib/query-keys";
@@ -34,7 +36,7 @@ export function SongsPageClient() {
 
   return (
     <>
-      <PageHeader title="곡 관리" description="팀을 선택해 해당 팀의 곡을 등록·수정하고 앨범 커버를 설정합니다." />
+      <PageHeader title="곡 관리" description="팀을 선택해 해당 팀의 곡을 등록·수정·삭제하고, 순서와 앨범 커버를 설정합니다." />
 
       {teamsQuery.isPending ? <LoadingState /> : null}
       {teamsQuery.isError ? <ErrorState error={teamsQuery.error} onRetry={() => teamsQuery.refetch()} /> : null}
@@ -56,6 +58,7 @@ export function SongsPageClient() {
                         <li key={team.id}>
                           <TeamSelectButton
                             team={team}
+                            songCount={teams.find((item) => item.id === team.id)?.songCount ?? 0}
                             selected={team.id === selectedTeamId}
                             onSelect={() => setSelectedTeamId(team.id)}
                           />
@@ -100,7 +103,7 @@ export function SongsPageClient() {
   );
 }
 
-function TeamSelectButton({ team, selected, onSelect }: { team: Team; selected: boolean; onSelect: () => void }) {
+function TeamSelectButton({ team, songCount, selected, onSelect }: { team: Team; songCount: number; selected: boolean; onSelect: () => void }) {
   return (
     <button
       type="button"
@@ -113,6 +116,7 @@ function TeamSelectButton({ team, selected, onSelect }: { team: Team; selected: 
       )}
     >
       <span className="truncate">{team.teamName}</span>
+      <Badge className="ml-auto" tone={isExpectedSongCount(songCount) ? "neutral" : "warning"}>{songCount}곡</Badge>
     </button>
   );
 }

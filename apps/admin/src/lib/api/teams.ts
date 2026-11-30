@@ -4,11 +4,11 @@
 // 이 화면도 삭제 UI를 만들지 않는다. 오입력은 수정으로 대응한다.
 
 import { apiRequest, type ApiRequestOptions } from "./client";
-import type { Team } from "./types";
+import type { Team, TeamListItem } from "./types";
 
 /** GET /teams. day → performanceOrder → id 순으로 정렬된 전체 팀을 돌려준다(서버가 정렬을 맡는다) */
-export function listTeams(options: Pick<ApiRequestOptions, "signal"> = {}): Promise<Team[]> {
-  return apiRequest<Team[]>("/teams", options);
+export function listTeams(options: Pick<ApiRequestOptions, "signal"> = {}): Promise<TeamListItem[]> {
+  return apiRequest<TeamListItem[]>("/teams", options);
 }
 
 export interface CreateTeamInput {
