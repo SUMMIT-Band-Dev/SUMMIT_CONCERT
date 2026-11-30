@@ -67,7 +67,7 @@ API를 함께 띄울 때는 `apps/api/.env`의 `CORS_ALLOWED_ORIGINS`에 `http:/
 | --- | --- | --- |
 | `NEXT_PUBLIC_API_BASE_URL` | 예 | 관리자 API 주소. 로컬은 `http://localhost:3001` |
 | `NEXT_PUBLIC_PUBLIC_SITE_ORIGIN` | 아니오 | 상대 경로 이미지 미리보기와 공개 페이지 확인 링크 |
-| `NEXT_PUBLIC_SUPABASE_STORAGE_ORIGIN` | 아니오 | 업로드 이미지를 CSP `img-src`에 허용 |
+| `NEXT_PUBLIC_SUPABASE_STORAGE_ORIGIN` | 아니오 | 업로드 이미지를 CSP `img-src`에 허용. 비워 두면 우리 프로젝트 오리진을 기본으로 쓴다 |
 | `NEXT_PUBLIC_NAVER_MAP_CLIENT_ID` | 아니오 | 공연장 지도. 비어 있으면 좌표 직접 입력만 가능 |
 
 `NEXT_PUBLIC_*` 값은 브라우저 번들에 그대로 들어가므로 비밀값을 넣지 않습니다. 값을 바꾸면 다시 빌드해야 합니다. 자세한 형식은 `.env.example`을 참고하세요.

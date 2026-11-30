@@ -97,7 +97,7 @@
   --sidebar-width: 14.5rem; /* 232px */
   --topbar-height: 3.5rem; /* 56px */
   --content-max-width: 75rem; /* 1200px */
-  --list-panel-width: 17rem; /* 272px 곡 관리의 팀 목록 패널 */
+  --list-panel-width: 20rem; /* 320px 곡 관리의 팀 목록 패널 */
 }
 
 @theme inline {

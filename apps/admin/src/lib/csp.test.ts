@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { ALBUM_COVER_IMAGE_ORIGIN, NAVER_MAP_ORIGINS, buildContentSecurityPolicy, toOrigin } from "./csp";
+import {
+  ALBUM_COVER_IMAGE_ORIGIN,
+  DEFAULT_SUPABASE_STORAGE_ORIGIN,
+  NAVER_MAP_ORIGINS,
+  buildContentSecurityPolicy,
+  resolveSupabaseStorageOrigin,
+  toOrigin,
+} from "./csp";
 
 function directive(csp: string, name: string): string[] {
   const found = csp.split("; ").find((d) => d.startsWith(`${name} `) || d === name);
@@ -18,6 +25,23 @@ describe("toOrigin", () => {
     expect(toOrigin("not a url")).toBeUndefined();
     expect(toOrigin("javascript:alert(1)")).toBeUndefined();
     expect(toOrigin("ftp://example.com")).toBeUndefined();
+  });
+});
+
+describe("resolveSupabaseStorageOrigin", () => {
+  it("환경변수가 없거나 잘못됐으면 기본 오리진을 쓴다", () => {
+    expect(resolveSupabaseStorageOrigin(undefined)).toBe(DEFAULT_SUPABASE_STORAGE_ORIGIN);
+    expect(resolveSupabaseStorageOrigin("")).toBe(DEFAULT_SUPABASE_STORAGE_ORIGIN);
+    expect(resolveSupabaseStorageOrigin("javascript:alert(1)")).toBe(DEFAULT_SUPABASE_STORAGE_ORIGIN);
+  });
+  it("올바른 환경변수는 오리진만 남겨 그 값을 우선한다", () => {
+    expect(resolveSupabaseStorageOrigin("https://other.supabase.co/storage/v1/")).toBe("https://other.supabase.co");
+  });
+  it("기본 오리진은 와일드카드가 아닌 https 오리진 하나이고 img-src에 들어간다", () => {
+    expect(DEFAULT_SUPABASE_STORAGE_ORIGIN).toMatch(/^https:\/\/[a-z0-9]+\.supabase\.co$/);
+    const csp = buildContentSecurityPolicy({ isDev: false, supabaseStorageOrigin: resolveSupabaseStorageOrigin(undefined) });
+    expect(directive(csp, "img-src")).toContain(DEFAULT_SUPABASE_STORAGE_ORIGIN);
+    expect(directive(csp, "connect-src")).not.toContain(DEFAULT_SUPABASE_STORAGE_ORIGIN);
   });
 });
 

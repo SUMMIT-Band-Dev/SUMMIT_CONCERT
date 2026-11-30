@@ -54,6 +54,16 @@ export const NAVER_MAP_ORIGINS = {
   connect: ["https://kr-col-ext.nelo.navercorp.com"],
 } as const;
 
+/**
+ * 우리 Supabase 프로젝트의 Storage 오리진. 환경변수가 없거나 잘못됐을 때의 기본값이다.
+ *
+ * 비밀값이 아니다 — 공개 버킷의 공개 URL 호스트이고 공개 사이트 HTML에도 그대로 나온다.
+ * 예전에는 환경변수만 있어서, 운영에 설정하지 않으면 공연 포스터·팀 카드 이미지가 어드민에서
+ * 전부 CSP로 차단되어 미리보기가 깨졌다(2026-12-01 QA). 와일드카드가 아니라 우리 프로젝트 하나만 연다.
+ * 프로젝트를 옮기면 환경변수 `NEXT_PUBLIC_SUPABASE_STORAGE_ORIGIN`으로 덮어쓰거나 이 값을 바꾼다.
+ */
+export const DEFAULT_SUPABASE_STORAGE_ORIGIN = "https://uhefeuskanwfzalykvex.supabase.co";
+
 /** http(s) URL이면 오리진만 돌려주고, 아니면 undefined. 잘못된 값이 CSP를 깨뜨리거나 넓히지 못하게 한다 */
 export function toOrigin(value: string | undefined): string | undefined {
   if (!value) return undefined;
@@ -63,6 +73,11 @@ export function toOrigin(value: string | undefined): string | undefined {
   } catch {
     return undefined;
   }
+}
+
+/** 환경변수 값이 올바른 오리진이면 그 값을, 비었거나 잘못됐으면 기본값을 쓴다 */
+export function resolveSupabaseStorageOrigin(envValue: string | undefined): string {
+  return toOrigin(envValue) ?? DEFAULT_SUPABASE_STORAGE_ORIGIN;
 }
 
 export function buildContentSecurityPolicy(options: CspOptions): string {
