@@ -67,7 +67,8 @@ function getTeamName(row: LineUpRow): string {
   return typeof row.team_name === "string" ? row.team_name.trim() : "";
 }
 
-// /setlist 팀 카드. 일차·팀명·포스터 이미지가 모두 있는 팀만 노출한다(미완성 팀 비노출).
+// /setlist 팀 카드. 일차와 팀명이 있는 팀을 모두 노출한다. 카드 이미지(포스터)가 아직 없는 팀은
+// 곡 목록을 담은 대체 카드로 그린다(isPosterDummy). 어드민에서 이미지를 올리면 그 이미지로 바뀐다.
 export function buildLineUpCards(lineUpRows: LineUpRow[]): SetlistCard[] {
   const cards: SetlistCard[] = [];
 
@@ -76,7 +77,7 @@ export function buildLineUpCards(lineUpRows: LineUpRow[]): SetlistCard[] {
     const day = parseDay(row.day);
     const title = getTeamName(row);
     const imageSrc = normalizeImageSource(row.image_src);
-    if (id === null || day === null || !title || !imageSrc) continue;
+    if (id === null || day === null || !title) continue;
 
     cards.push({
       id,
@@ -84,7 +85,7 @@ export function buildLineUpCards(lineUpRows: LineUpRow[]): SetlistCard[] {
       title,
       artist: "SUMMIT SUMMER CONCERT",
       imageSrc,
-      isPosterDummy: false,
+      isPosterDummy: !imageSrc,
     });
   }
 

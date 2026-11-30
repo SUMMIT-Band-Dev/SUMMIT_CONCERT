@@ -289,6 +289,26 @@ body {
   contain: paint;
 }
 
+/* 홈 히어로 포스터(md 이상): 히어로 높이(--hero-h)까지는 글자가 읽히게 점점 어둡게, 그 아래 포스터는 옅게 비치게 두고 끝에서 검정으로 잇는다 */
+.hero-poster-shade {
+  --hero-h: max(100svh, 47.5rem);
+  background-image: linear-gradient(
+    to bottom,
+    rgb(0 0 0 / 0) 0,
+    rgb(0 0 0 / 0.3) calc(var(--hero-h) * 0.35),
+    rgb(0 0 0 / 0.68) calc(var(--hero-h) * 0.62),
+    rgb(0 0 0 / 0.8) var(--hero-h),
+    rgb(0 0 0 / 0.8) calc(100% - 40svh),
+    rgb(0 0 0 / 1) 100%
+  );
+}
+
+@media (min-width: 1024px) {
+  .hero-poster-shade {
+    --hero-h: max(100svh, 51.25rem);
+  }
+}
+
 .hero-poster-video {
   display: block;
   /* 크롬 합성 레이어 충돌을 피하기 위해 오버레이 대신 비디오 자체에 마스크를 적용 */
