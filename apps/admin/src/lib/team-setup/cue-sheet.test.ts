@@ -38,9 +38,9 @@ describe("큐시트 파싱", () => {
       ["2팀", "미작성", 6],
     ]);
     expect(result.days[0].teams[0].songs).toEqual([
-      { singer: "Sik-k, X", title: "첫째", cell: "D10" },
-      { singer: "가수", title: "둘째", cell: "D11" },
-      { singer: "가수", title: "셋째", cell: "D9" },
+      { singer: "Sik-k, X", title: "첫째", cell: "D10", raw: null },
+      { singer: "가수", title: "둘째", cell: "D11", raw: null },
+      { singer: "가수", title: "셋째", cell: "D9", raw: null },
     ]);
     expect(result.days[0].teams[1].songs).toEqual([]);
     expect(result.days[0].teams[1].cell).toBe("C13");
@@ -58,9 +58,9 @@ describe("큐시트 파싱", () => {
   it("첫 구분자만 나누고 양쪽의 줄바꿈·연속 공백을 축약한다", () => {
     const result = parse([header, [1, null, "1팀\n팀\n읽지 않을 줄", "  Sik-k,  X\n -  제목  - 부제\n  끝 "]]);
     expect(result.errors).toEqual([]);
-    expect(result.days[0].teams[0].songs[0]).toEqual({ singer: "Sik-k, X", title: "제목 - 부제 끝", cell: "D2" });
+    expect(result.days[0].teams[0].songs[0]).toEqual({ singer: "Sik-k, X", title: "제목 - 부제 끝", cell: "D2", raw: null });
   });
-  it("0 팀 예시·잘못된 팀 구간을 통째로 무시하고 인터미션에서 구간을 닫는다", () => {
+  it("0 팀 예시는 무시하고 이름 없는 팀은 보존하며 인터미션에서 구간을 닫는다", () => {
     const result = parse([
       header,
       [false, null, "0 팀\n예시", "잘못된 곡"],
@@ -72,19 +72,15 @@ describe("큐시트 파싱", () => {
       [" 인터미션 휴식 "],
       [4, null, null, "가수 - 곡"],
     ]);
-    expect(result.errors).toEqual([
-      { sheetName: "1일차", cell: "C4", message: "팀 칸은 'N팀' 다음 줄에 팀 이름을 적어 주세요." },
-      { sheetName: "1일차", cell: "A9", message: "팀 칸이 없는 곡 행입니다." },
-    ]);
-    expect(result.days[0].teams.map((team) => team.teamName)).toEqual(["정상"]);
+    expect(result.errors).toEqual([{ sheetName: "1일차", cell: "A9", message: "팀 칸이 없는 곡 행입니다." }]);
+    expect(result.days[0].teams.map((team) => team.teamName)).toEqual(["", "정상"]);
+    expect(result.days[0].teams[0]).toMatchObject({ label: "팀명만", slotCount: 2, cell: "C4" });
   });
   it.each([
     [[], null, "헤더(순서·팀명·곡명)를 찾지 못했습니다."],
-    [[header], null, "팀이 없습니다."],
     [[header, [1, null, null, "가수 - 곡"]], "A2", "팀 칸이 없는 곡 행입니다."],
     [[header, [null, null, "1팀\n팀", "가수 - 곡"]], "A2", "순서 값이 비어 있습니다."],
     [[header, ["x", null, "1팀\n팀", null]], "A2", "순서 값이 숫자가 아닙니다."],
-    [[header, [1, null, "1팀\n팀", "잘못된 곡"]], "D2", "곡명은 '음악가 - 곡 이름' 형식으로 적어 주세요."],
   ] as Array<[CueSheetCell[][], string | null, string]>)("오류에 시트·칸·메시지를 포함한다", (rows, cell, message) => {
     expect(parse(rows).errors).toContainEqual({ sheetName: "1일차", cell, message });
   });
@@ -112,16 +108,33 @@ describe("큐시트 파싱", () => {
     expect(result.errors).toEqual([]);
     expect(result.days[0].teams[1]).toMatchObject({ slotCount: 2, songs: [] });
   });
-  it("시트·팀·곡 칸 상한 초과를 지정한 시트와 팀 칸에 보고한다", () => {
+  it("시트 상한만 구조 오류로 보고 팀·곡 칸 초과는 편집하도록 보존한다", () => {
     const sheets = Array.from({ length: TEAM_SETUP_LIMITS.maxDays + 1 }, (_, i) => ({
       sheet: `시트${i + 1}`,
       data: [header, [1, null, "1팀\n팀"]] as CueSheetCell[][],
     }));
     expect(parseCueSheet(sheets).errors).toContainEqual({ sheetName: "시트8", cell: null, message: "일차는 7개까지 올릴 수 있습니다." });
     const teams: CueSheetCell[][] = [header, ...Array.from({ length: 31 }, (_, i) => [i + 1, null, `${i + 1}팀\n팀${i + 1}`])];
-    expect(parse(teams).errors).toContainEqual({ sheetName: "1일차", cell: "C32", message: "일차별 팀은 30개까지 입력할 수 있습니다." });
+    expect(parse(teams).errors).toEqual([]);
+    expect(parse(teams).days[0].teams).toHaveLength(31);
     const slots: CueSheetCell[][] = [header, ...Array.from({ length: 13 }, (_, i) => [i + 1, null, i === 0 ? "1팀\n팀" : null])];
-    expect(parse(slots).errors).toContainEqual({ sheetName: "1일차", cell: "C2", message: "팀의 곡 칸은 12개까지 입력할 수 있습니다." });
+    expect(parse(slots).errors).toEqual([]);
+    expect(parse(slots).days[0].teams[0].slotCount).toBe(13);
+  });
+  it.each([" 기린- 쏜애플 ", " - 제목", "가수 - "])("잘못된 곡명 %s는 원문과 빈 입력값으로 남긴다", (raw) => {
+    const result = parse([header, [1, null, "1팀", raw]]);
+    expect(result.errors).toEqual([]);
+    expect(result.days[0].teams[0]).toEqual({
+      label: "1팀",
+      teamName: "",
+      cell: "C2",
+      slotCount: 1,
+      songs: [{ singer: "", title: "", raw: raw.trim(), cell: "D2" }],
+    });
+  });
+  it("헤더만 있거나 예시 팀만 있는 시트는 빈 팀 목록을 반환한다", () => {
+    expect(parse([header])).toEqual({ days: [{ sheetName: "1일차", teams: [] }], errors: [] });
+    expect(parse([header, [0, null, "0팀\n예시", "곡"]]).errors).toEqual([]);
   });
   it("빈 문자열과 짧은 행은 null로 보고 미작성 슬롯은 유지한다", () => {
     expect(parse([header, [1, null, "1팀\n팀", "  "], [2], [], [null, null, null, " "]]).days[0].teams[0]).toMatchObject({

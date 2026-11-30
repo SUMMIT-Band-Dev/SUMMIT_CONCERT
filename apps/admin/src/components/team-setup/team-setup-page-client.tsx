@@ -17,11 +17,10 @@ import {
   type TeamSetupApplyResponse,
 } from "@/lib/api/team-setup";
 import { queryKeys } from "@/lib/query-keys";
-import { parseCueSheet, type ParsedDay, type CueSheetError } from "@/lib/team-setup/cue-sheet";
-import { slotBadge, swapSingerTitle, toTeamSetupRequest } from "@/lib/team-setup/draft";
+import { parseCueSheet, type CueSheetError } from "@/lib/team-setup/cue-sheet";
+import { createDraft, toTeamSetupRequest, validateDraft, type Draft } from "@/lib/team-setup/draft";
+import { DraftEditor } from "./draft-editor";
 import { applyErrorMessages } from "@/lib/team-setup/apply-error";
-import { SINGER_MAX_LENGTH, SONG_TITLE_MAX_LENGTH, SONG_MESSAGES } from "@/lib/songs/song-schema";
-import { TEAM_NAME_MAX_LENGTH, TEAM_MESSAGES } from "@/lib/teams/team-schema";
 
 interface SavedPreview {
   body: TeamSetupRequest;
@@ -30,7 +29,7 @@ interface SavedPreview {
 
 export function TeamSetupPageClient() {
   const queryClient = useQueryClient();
-  const [draft, setDraft] = useState<ParsedDay[]>([]);
+  const [draft, setDraft] = useState<Draft>([]);
   const [parseErrors, setParseErrors] = useState<CueSheetError[]>([]);
   const [fileError, setFileError] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
@@ -65,20 +64,9 @@ export function TeamSetupPageClient() {
     retry: false,
   });
   const busy = parsing || previewMutation.isPending || applyMutation.isPending;
-  const draftErrors = draft.flatMap((day) =>
-    day.teams.flatMap((team) => {
-      const errors: string[] = [];
-      if (team.slotCount < 1) errors.push(`${day.sheetName} · ${team.teamName}: 곡 칸이 하나 이상 있어야 합니다.`);
-      if (team.teamName.length > TEAM_NAME_MAX_LENGTH) errors.push(`${day.sheetName} · ${team.cell}: ${TEAM_MESSAGES.teamNameTooLong}`);
-      for (const song of team.songs) {
-        if (song.singer.length > SINGER_MAX_LENGTH) errors.push(`${day.sheetName} · ${song.cell}: ${SONG_MESSAGES.singerTooLong}`);
-        if (song.title.length > SONG_TITLE_MAX_LENGTH) errors.push(`${day.sheetName} · ${song.cell}: ${SONG_MESSAGES.titleTooLong}`);
-      }
-      return errors;
-    }),
-  );
+  const issues = validateDraft(draft);
   const parsedDraft = draft.length > 0 && parseErrors.length === 0 && !fileError;
-  const validDraft = parsedDraft && draftErrors.length === 0;
+  const validDraft = parsedDraft && issues.length === 0;
 
   async function loadFile(file: File) {
     if (busy) return;
@@ -97,7 +85,7 @@ export function TeamSetupPageClient() {
       const { default: readWorkbook } = await import("read-excel-file/universal");
       const sheets = await readWorkbook(await file.arrayBuffer());
       const parsed = parseCueSheet(sheets);
-      setDraft(parsed.days);
+      setDraft(parsed.errors.length === 0 ? createDraft(parsed.days) : []);
       setParseErrors(parsed.errors);
     } catch {
       setFileError("엑셀(.xlsx) 파일을 읽지 못했습니다. 파일을 확인해 주세요.");
@@ -106,9 +94,11 @@ export function TeamSetupPageClient() {
     }
   }
 
-  function swap(dayIndex: number, teamIndex: number, songIndex?: number) {
+  function editDraft(edit: (draft: Draft) => Draft) {
     if (busy || !parsedDraft) return;
-    setDraft((days) => swapSingerTitle(days, dayIndex, teamIndex, songIndex));
+    const next = edit(draft);
+    if (next === draft) return;
+    setDraft(next);
     setSaved(null);
     setResult(null);
     previewMutation.reset();
@@ -133,7 +123,7 @@ export function TeamSetupPageClient() {
         {fileName ? <p className="text-sm text-muted-foreground">{fileName}</p> : null}
         {parsing ? <p role="status">큐시트를 읽는 중…</p> : null}
       </div>
-      {fileError || parseErrors.length || draftErrors.length ? (
+      {fileError || parseErrors.length ? (
         <ul role="alert" className="grid gap-1 text-sm text-destructive">
           {fileError ? <li>{fileError}</li> : null}
           {parseErrors.map((error, index) => (
@@ -142,56 +132,9 @@ export function TeamSetupPageClient() {
               {error.cell ? ` · ${error.cell}` : ""} · {error.message}
             </li>
           ))}
-          {draftErrors.map((error, index) => (
-            <li key={`draft-${index}`}>{error}</li>
-          ))}
         </ul>
       ) : null}
-      {draft.map((day, dayIndex) => (
-        <section key={dayIndex} className="grid gap-3">
-          <h2 className="text-section font-semibold">
-            day{dayIndex + 1} · {day.sheetName}
-          </h2>
-          {day.teams.map((team, teamIndex) => {
-            const badge = slotBadge(team);
-            return (
-              <div key={teamIndex} className="grid gap-2 rounded-md border p-4">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h3 className="font-medium">
-                    {teamIndex + 1}. {team.teamName}
-                  </h3>
-                  <StatusBadge tone={badge.warning ? "warning" : "neutral"}>{badge.text}</StatusBadge>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy || !parsedDraft || team.songs.length === 0}
-                    onClick={() => swap(dayIndex, teamIndex)}
-                  >
-                    이 팀 가수↔제목 모두 바꾸기
-                  </Button>
-                </div>
-                <ol className="grid gap-1">
-                  {team.songs.map((song, songIndex) => (
-                    <li key={songIndex} className="flex flex-wrap items-center gap-2">
-                      <span>
-                        {songIndex + 1}. {song.singer} - {song.title}
-                      </span>
-                      <Button
-                        size="sm"
-                        variant="subtle"
-                        disabled={busy || !parsedDraft}
-                        onClick={() => swap(dayIndex, teamIndex, songIndex)}
-                      >
-                        가수↔제목
-                      </Button>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            );
-          })}
-        </section>
-      ))}
+      {parsedDraft ? <DraftEditor draft={draft} issues={issues} disabled={busy} onEdit={editDraft} /> : null}
       <div className="flex gap-2">
         <Button
           disabled={busy || !validDraft}

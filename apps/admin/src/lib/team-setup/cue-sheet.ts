@@ -9,6 +9,7 @@ export interface ParsedSong {
   singer: string;
   title: string;
   cell: string;
+  raw: string | null;
 }
 export interface ParsedTeam {
   label: string;
@@ -83,7 +84,7 @@ export function parseCueSheet(sheets: CueSheetInput[]): CueSheetParseResult {
     type Slot = { order: number; song: ParsedSong | null };
     type Section = { team: ParsedTeam; slots: Slot[] };
     const sections: Section[] = [];
-    // 예시와 잘못된 팀 구간은 다음 팀 또는 인터미션 전까지 통째로 건너뛴다.
+    // 0팀 예시 구간은 다음 팀 또는 인터미션 전까지 통째로 건너뛴다.
     let section: Section | "ignored" | null = null;
     const seenOrders = new Set<number>();
     for (let r = header.row + 1; r < sheet.data.length; r++) {
@@ -99,13 +100,10 @@ export function parseCueSheet(sheets: CueSheetInput[]): CueSheetParseResult {
           .map((line) => line.trim())
           .filter(Boolean);
         if (/^0\s*팀/.test(lines[0])) section = "ignored";
-        else if (lines.length < 2) {
-          error(toCellAddress(r, header.team), "팀 칸은 'N팀' 다음 줄에 팀 이름을 적어 주세요.");
-          section = "ignored";
-        } else {
+        else {
           const team: ParsedTeam = {
             label: lines[0],
-            teamName: compact(lines[1]),
+            teamName: lines[1] ? compact(lines[1]) : "",
             slotCount: 0,
             songs: [],
             cell: toCellAddress(r, header.team),
@@ -113,8 +111,6 @@ export function parseCueSheet(sheets: CueSheetInput[]): CueSheetParseResult {
           section = { team, slots: [] };
           sections.push(section);
           day.teams.push(team);
-          if (day.teams.length === TEAM_SETUP_LIMITS.maxTeamsPerDay + 1)
-            error(team.cell, `일차별 팀은 ${TEAM_SETUP_LIMITS.maxTeamsPerDay}개까지 입력할 수 있습니다.`);
         }
       }
       if (typeof orderCell === "string" && orderCell.includes("인터미션")) {
@@ -131,15 +127,15 @@ export function parseCueSheet(sheets: CueSheetInput[]): CueSheetParseResult {
         if (seenOrders.has(order)) error(orderAddress, "순서 값이 중복되었습니다.");
         seenOrders.add(order);
         section.team.slotCount++;
-        if (section.team.slotCount === TEAM_SETUP_LIMITS.maxSlots + 1)
-          error(section.team.cell, `팀의 곡 칸은 ${TEAM_SETUP_LIMITS.maxSlots}개까지 입력할 수 있습니다.`);
         let song: ParsedSong | null = null;
         if (songText !== null) {
           const separator = songText.indexOf(" - ");
           const singer = separator >= 0 ? compact(songText.slice(0, separator)) : "";
           const title = separator >= 0 ? compact(songText.slice(separator + 3)) : "";
-          if (!singer || !title) error(songAddress, "곡명은 '음악가 - 곡 이름' 형식으로 적어 주세요.");
-          else song = { singer, title, cell: songAddress };
+          song =
+            !singer || !title
+              ? { singer: "", title: "", cell: songAddress, raw: songText }
+              : { singer, title, cell: songAddress, raw: null };
         }
         section.slots.push({ order, song });
       } else if (orderCell === null) {
@@ -148,7 +144,6 @@ export function parseCueSheet(sheets: CueSheetInput[]): CueSheetParseResult {
     }
     for (const section of sections)
       section.team.songs = section.slots.sort((a, b) => a.order - b.order).flatMap((slot) => (slot.song ? [slot.song] : []));
-    if (day.teams.length === 0) error(null, "팀이 없습니다.");
   }
   return result;
 }
