@@ -5,15 +5,19 @@
 
 ## 상태
 
-착수 (2026-11-28). PRD 작성, 단위 명세 T1~T5를 직렬로 진행.
+착수 (2026-11-28). PRD 작성, 단위 명세 T1~T5를 직렬로 진행. **2026-11-30 T1 완료·배포**, 다음은 T2.
 
 | 단위 | 내용 | 결과 |
 | --- | --- | --- |
-| T1 | 곡 순서 컬럼 + 곡 삭제·재정렬 API (`apps/api` + DB) | 명세 작성 중 |
+| T1 | 곡 순서 컬럼 + 곡 삭제·재정렬 API (`apps/api` + DB) | 완료 — 명세 #98 · #99(r1), 구현 #100, 운영 DB 적용 · Lightsail 재배포 · 직접 확인 (2026-11-30) |
 | T2 | 곡 관리 보강 — 삭제·순서 변경·곡 수 배지 (`apps/admin`) | 대기 |
 | T3 | 공개 사이트 팀·곡 정렬 반영 (루트) | 대기 |
 | T4 | 팀 세팅 반영 API — 미리보기·반영 (`apps/api`) | 대기 |
 | T5 | 팀 세팅 화면 — 큐시트 파싱·미리보기·반영 (`apps/admin`) | 대기 |
+
+- T1 r1 보완 사유: `toSongResponse`는 `songs/` 밖(`youtube/`, `album-cover/`)에서도 쓰인다. 응답 필드를 추가하는 명세는 매퍼 사용처의 테스트까지 허용 경로에 넣는다
+- T1 배포: 운영 DB에 미적용이던 WORK05-T7 마이그레이션이 T1과 함께 적용됨 (`migrate deploy` → 확인 SQL 3종 기대값 일치, 15팀 64곡 `songOrder` 1..N). API는 develop 기준 재배포, 공개 사이트·어드민은 T1에 화면 변경이 없어 main 반영은 이후 단위와 함께
+- Codex 실행 환경: Codex는 Windows 샌드박스 계정(`CodexSandboxOffline`·`CodexSandboxOnline`)으로 명령을 실행한다. PowerShell 실행 정책을 `CurrentUser`로만 바꾸면 적용되지 않아 `npm.ps1`이 막힌다 → `LocalMachine`을 `RemoteSigned`로 설정함 (2026-11-30)
 
 ## 배경
 
@@ -36,4 +40,4 @@
 - `docs/specs/prd-team-setup.md` — work06 PRD
 - `docs/specs/WORK06-T1.md` ~ `WORK06-T5.md` — 단위 명세 (순서대로 추가)
 - `apps/api/deploy/README.md` — API 배포 절차
-- `.claude/rules/work-05-construction.md` — 재검증 계약(D4)·CORS 규칙 등 이어받는 결정
+- `.claude/rules/history/work-05-construction.md` — 재검증 계약(D4)·CORS 규칙 등 이어받는 결정 (work05 종료)
