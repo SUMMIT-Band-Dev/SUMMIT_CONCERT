@@ -29,8 +29,7 @@ export default async function Home() {
           <SiteHeader />
           <div>
             <section className="relative h-[100svh] min-h-182 overflow-visible bg-black md:min-h-190 lg:min-h-205">
-              {/* 포스터 상자를 히어로 높이에 맞춘다. 상자가 포스터 원본 높이만큼 길어지면 아래쪽의 어두운 그라데이션이 화면 밖에 놓여 글자가 흰 배경 위에 얹힌다 */}
-              <div className="hero-poster-media pointer-events-none absolute inset-0 z-0 overflow-hidden">
+              <div className="hero-poster-media pointer-events-none absolute inset-x-0 top-0 z-0 w-full">
                 {concert.posterImageUrl ? (
                   <Image
                     src={concert.posterImageUrl}
@@ -39,10 +38,13 @@ export default async function Home() {
                     height={1024}
                     priority
                     sizes="100vw"
-                    className="size-full object-cover object-top"
+                    className="h-[100svh] w-full object-cover object-top md:h-auto md:object-contain"
                   />
                 ) : null}
-                <div className="absolute inset-x-0 bottom-0 h-[56svh] bg-linear-to-b from-transparent via-black/70 to-black md:h-[62svh] lg:h-[68svh]" />
+                {/* 모바일: 포스터 상자가 히어로 높이와 같아 아래쪽 그라데이션이 글자 뒤에 온다 */}
+                <div className="absolute inset-x-0 bottom-0 h-[56svh] bg-linear-to-b from-transparent via-black/70 to-black md:hidden" />
+                {/* 데스크톱: 포스터가 히어로보다 길다. 글자가 놓이는 히어로 구간은 어둡게 하고, 그 아래로 이어지는 포스터 아랫부분은 옅게 보이게 한다 */}
+                <div className="hero-poster-shade absolute inset-0 hidden md:block" />
               </div>
               <div className="pointer-events-none absolute inset-x-0 top-[31svh] z-20 flex flex-col items-center justify-center gap-3 md:top-[15svh] md:gap-4 lg:top-[24svh] lg:gap-8">
                 {concert.titleImageUrl ? (

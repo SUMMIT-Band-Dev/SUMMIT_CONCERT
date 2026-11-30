@@ -1,5 +1,5 @@
 import { getConcert, getPerformanceDays, getLineupByDay } from "@/lib/concert-content";
-import { formatBookingLineup } from "@/lib/concert-content-format";
+import { splitLineupNames } from "@/lib/concert-content-format";
 import Image from "next/image";
 import FadeInUp from "@/components/common/fade-in-up";
 import SiteHeader from "@/components/layout/site-header";
@@ -35,7 +35,9 @@ export default async function BookPage() {
             </FadeInUp>
 
             <div className="mt-10 grid w-full max-w-225 grid-cols-1 gap-5 md:mx-auto md:mt-12 md:grid-cols-2 md:gap-8 lg:mt-14">
-              {days.map((day, index) => (
+              {days.map((day, index) => {
+                const overrideText = day.lineupOverride?.trim() ?? "";
+                return (
                 <FadeInUp
                   key={day.dayKey}
                   delay={0.1 + index * 0.08}
@@ -50,9 +52,10 @@ export default async function BookPage() {
                       {day.dateLabel}
                     </p>
 
-                    <div className="mt-5 space-y-1 text-[13px] font-medium leading-4.5 text-white/88 md:mt-6 md:text-[14px] md:leading-5">
-                      <p className="whitespace-pre-line">{formatBookingLineup(day.lineupOverride, lineupByDay[day.dayKey] ?? [])}</p>
-                    </div>
+                    <LineupNames
+                      names={overrideText ? splitLineupNames(overrideText) : (lineupByDay[day.dayKey] ?? [])}
+                      freeText={overrideText}
+                    />
 
                     {day.bookingUrl ? (
                       <a
@@ -66,11 +69,39 @@ export default async function BookPage() {
                     ) : null}
                   </article>
                 </FadeInUp>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>
       </main>
     </div>
+  );
+}
+
+/**
+ * 일차별 출연 팀 이름. 팀 이름 하나가 중간에서 끊기지 않도록 팀 단위로 줄바꿈한다.
+ * 팀 이름 목록으로 나눌 수 없는 자유 형식 문구(freeText)는 단어 단위로 줄바꿈하는 문단으로 보여 준다.
+ */
+function LineupNames({ names, freeText }: { names: string[] | null; freeText: string }) {
+  if (names && names.length > 0) {
+    return (
+      <ul className="mt-5 flex flex-wrap justify-center gap-2 md:mt-6">
+        {names.map((teamName, index) => (
+          <li
+            key={`${teamName}-${index}`}
+            className="break-keep rounded-full border border-white/25 bg-white/10 px-3.5 py-1.5 text-center text-[16px] font-medium leading-snug text-white md:text-[17px]"
+          >
+            {teamName}
+          </li>
+        ))}
+      </ul>
+    );
+  }
+  if (!freeText) return null;
+  return (
+    <p className="mt-5 whitespace-pre-line break-keep text-balance text-center text-[17px] font-medium leading-7 text-white/90 md:mt-6 md:text-[18px]">
+      {freeText}
+    </p>
   );
 }

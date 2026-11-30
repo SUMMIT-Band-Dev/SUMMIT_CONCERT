@@ -5,6 +5,8 @@ import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppModule } from '../app.module.js';
+import { createSearchClient } from './youtube.module.js';
+import { HttpYoutubeSearchClient } from './youtube-search.client.js';
 import { configureHttp, createHttpAdapter } from '../app.setup.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { STORAGE_CLIENT } from '../storage/storage.client.js';
@@ -76,6 +78,11 @@ describe('유튜브 개편 — 앱 기동과 인증', () => {
     await request(app.getHttpServer())
       .delete('/songs/50/youtube-url')
       .expect(401);
+    // 외부 검색 쿼터를 쓰는 자동 연결도 로그인 없이는 DB·검색에 닿기 전에 거부한다
+    await request(app.getHttpServer())
+      .post('/youtube/auto-link')
+      .send({ songIds: ['50'] })
+      .expect(401);
     expect(update).not.toHaveBeenCalled();
     await request(app.getHttpServer())
       .put('/ticket')
@@ -103,5 +110,21 @@ describe('유튜브 개편 — 앱 기동과 인증', () => {
       .get('/youtube/recommendations')
       .expect(404);
     await request(app.getHttpServer()).get('/youtube/quota').expect(404);
+  });
+});
+
+describe('유튜브 검색 클라이언트 키 읽기', () => {
+  const configOf = (value: unknown) => ({ get: () => value }) as unknown as ConfigService;
+
+  it('키가 없거나 너무 짧으면 기동을 막지 않고 null을 돌려준다', () => {
+    expect(createSearchClient(configOf(undefined))).toBeNull();
+    expect(createSearchClient(configOf(''))).toBeNull();
+    expect(createSearchClient(configOf('   '))).toBeNull();
+    expect(createSearchClient(configOf('too-short-key'))).toBeNull();
+    expect(createSearchClient(configOf(12345))).toBeNull();
+  });
+
+  it('충분히 긴 키면 검색 클라이언트를 만든다', () => {
+    expect(createSearchClient(configOf('A'.repeat(39)))).toBeInstanceOf(HttpYoutubeSearchClient);
   });
 });
