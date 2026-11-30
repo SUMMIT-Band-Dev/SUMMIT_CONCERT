@@ -41,6 +41,7 @@ model LineUp {
 model Setlist {
   id                  BigInt              @id @default(autoincrement())
   teamId              BigInt?
+  songOrder           Int?                @db.SmallInt
   title               String
   singer              String?
   albumCoverUrl       String?             @map("album")

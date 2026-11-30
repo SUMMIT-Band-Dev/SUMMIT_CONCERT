@@ -32,3 +32,11 @@ export function toTeamResponse(team: LineUpModel): TeamResponse {
     cardImageUrl: team.cardImageUrl,
   };
 }
+
+export type TeamListItemResponse = TeamResponse & { songCount: number };
+
+export function toTeamListItemResponse(
+  team: LineUpModel & { _count: { songs: number } },
+): TeamListItemResponse {
+  return { ...toTeamResponse(team), songCount: team._count.songs };
+}

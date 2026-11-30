@@ -5,6 +5,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { parseBigIntId } from '../common/parse-bigint.pipe.js';
 import {
   mapForeignKeyViolation,
   mapRecordNotFound,
@@ -14,10 +15,12 @@ import { TEAM_NOT_FOUND_MESSAGE } from '../teams/teams.constants.js';
 import {
   SONG_ID_CONFLICT_MESSAGE,
   SONG_NOT_FOUND_MESSAGE,
+  SONG_ORDER_MAX,
 } from './songs.constants.js';
 import { toSongResponse, type SongResponse } from './dto/song-response.js';
 import type { CreateSongDto } from './dto/create-song.dto.js';
 import type { UpdateSongDto } from './dto/update-song.dto.js';
+import type { ReorderSongsDto } from './dto/reorder-songs.dto.js';
 
 /**
  * `PrismaService`와 트랜잭션 클라이언트를 모두 받을 수 있는 최소 타입.
@@ -25,6 +28,11 @@ import type { UpdateSongDto } from './dto/update-song.dto.js';
  * `setlist` 델리게이트와 `$queryRaw`의 타입은 동일하다.
  */
 type SongClient = Pick<PrismaService, 'setlist' | '$queryRaw'>;
+
+const songOrderBy = [
+  { songOrder: { sort: 'asc', nulls: 'last' } },
+  { id: 'asc' },
+] as const;
 
 /** 중복 판정에 쓰는 최소 형태. 전체 행을 끌어올 필요가 없다. */
 interface SongIdentity {
@@ -46,13 +54,8 @@ export class SongsService {
   /**
    * 팀별 곡 조회 (PRD F008).
    *
-   * 정렬은 `id` 오름차순이다. `Setlist`에는 순서 컬럼이 없고, 공개 프론트가
-   * `.order("id", asc)`로 읽어 그 순서 그대로 렌더링하기 때문이다
-   * (`src/lib/fetch-line-up-and-setlist.ts`). 관리자 화면이 다른 순서를 보여주면
-   * "관리자에서 본 순서"와 "방문자가 보는 순서"가 갈린다.
-   *
-   * 한계: 새 곡은 항상 맨 뒤에 붙고 중간 삽입·순서 변경이 불가능하다.
-   * 순서 컬럼 추가는 이번 단계 스코프 밖이다 (REFACTOR_NOTES §12).
+   * songOrder 오름차순(NULL은 뒤), 같은 순서에서는 id 오름차순으로 읽는다.
+   * 공개 사이트의 같은 정렬 적용은 WORK06-T3에서 진행한다.
    *
    * 없는 팀은 빈 배열이 아니라 404다 — 곡이 0건인 실제 팀(등록 직후 상태)과
    * 구분되어야 관리자 UI가 "잘못된 id"와 "아직 곡 없음"을 분기할 수 있다.
@@ -68,7 +71,7 @@ export class SongsService {
 
     const songs = await this.prisma.setlist.findMany({
       where: { teamId },
-      orderBy: { id: 'asc' },
+      orderBy: [...songOrderBy],
     });
 
     return songs.map(toSongResponse);
@@ -91,6 +94,15 @@ export class SongsService {
     return this.prisma.$transaction(async (tx) => {
       await lockTeamRow(tx, teamId);
 
+      const { _max } = await tx.setlist.aggregate({
+        where: { teamId },
+        _max: { songOrder: true },
+      });
+      const songOrder = (_max.songOrder ?? 0) + 1;
+      if (songOrder > SONG_ORDER_MAX) {
+        throw new ConflictException('이 팀의 곡 순서가 가득 찼습니다.');
+      }
+
       const siblings = await findSiblings(tx, teamId);
       assertNoDuplicate(siblings, dto.title, dto.singer);
 
@@ -100,7 +112,7 @@ export class SongsService {
         // 있지만(64/64), work03에서 id를 명시해 대량 삽입하면 재발할 수 있다.
         mapUniqueViolation(
           tx.setlist.create({
-            data: { teamId, title: dto.title, singer: dto.singer },
+            data: { teamId, title: dto.title, singer: dto.singer, songOrder },
           }),
           SONG_ID_CONFLICT_MESSAGE,
         ),
@@ -108,6 +120,90 @@ export class SongsService {
       );
 
       return toSongResponse(created);
+    });
+  }
+
+  /** 곡 삭제 후 같은 팀의 남은 곡을 현재 조회 순서대로 1..N으로 재번호한다. */
+  async remove(id: bigint): Promise<SongResponse[]> {
+    return this.prisma.$transaction(async (tx) => {
+      const current = await tx.setlist.findUnique({ where: { id } });
+      if (!current) {
+        throw new NotFoundException(SONG_NOT_FOUND_MESSAGE);
+      }
+      if (current.teamId !== null) {
+        await lockTeamRow(tx, current.teamId);
+      }
+      await mapRecordNotFound(
+        tx.setlist.delete({ where: { id } }),
+        SONG_NOT_FOUND_MESSAGE,
+      );
+      if (current.teamId === null) return [];
+
+      const remaining = await tx.setlist.findMany({
+        where: { teamId: current.teamId },
+        orderBy: [...songOrderBy],
+      });
+      for (const [index, song] of remaining.entries()) {
+        await mapRecordNotFound(
+          tx.setlist.update({
+            where: { id: song.id },
+            data: { songOrder: index + 1 },
+          }),
+          SONG_NOT_FOUND_MESSAGE,
+        );
+      }
+      const songs = await tx.setlist.findMany({
+        where: { teamId: current.teamId },
+        orderBy: [...songOrderBy],
+      });
+      return songs.map(toSongResponse);
+    });
+  }
+
+  /** 해당 팀의 전체 곡 집합과 일치하는 목록만 배열 순서대로 재정렬한다. */
+  async reorder(teamId: bigint, dto: ReorderSongsDto): Promise<SongResponse[]> {
+    const requestedIds = dto.songIds.map((songId) => {
+      const parsed = parseBigIntId(songId);
+      if (parsed === null) {
+        throw new BadRequestException(
+          `곡 id 형식이 올바르지 않습니다: ${songId}`,
+        );
+      }
+      return parsed;
+    });
+    const requested = new Set(requestedIds);
+    if (requested.size !== requestedIds.length) {
+      throw new BadRequestException('중복된 곡 id가 있습니다.');
+    }
+
+    return this.prisma.$transaction(async (tx) => {
+      await lockTeamRow(tx, teamId);
+      const existing = await tx.setlist.findMany({
+        where: { teamId },
+        select: { id: true },
+      });
+      if (
+        existing.length !== requestedIds.length ||
+        existing.some((song) => !requested.has(song.id))
+      ) {
+        throw new BadRequestException(
+          '이 팀의 전체 곡을 모두 포함해야 합니다.',
+        );
+      }
+      for (const [index, songId] of requestedIds.entries()) {
+        await mapRecordNotFound(
+          tx.setlist.update({
+            where: { id: songId },
+            data: { songOrder: index + 1 },
+          }),
+          SONG_NOT_FOUND_MESSAGE,
+        );
+      }
+      const songs = await tx.setlist.findMany({
+        where: { teamId },
+        orderBy: [...songOrderBy],
+      });
+      return songs.map(toSongResponse);
     });
   }
 
@@ -215,7 +311,6 @@ function normalizeForCompare(value: string | null): string {
  * 허용하면 공개 프론트가 `title + artist`가 같은 뒤 행을 **조용히 버려서**
  * (`src/app/setlist/page.tsx`, `src/app/event-goods/page.tsx` — 둘 다 팀별 배열
  * 안에서만 비교한다) "관리자엔 보이는데 사이트엔 안 나오는 곡"이 생긴다.
- * 게다가 곡 순서 컬럼이 없어 동일한 두 행은 애초에 구분할 방법이 없다.
  */
 function assertNoDuplicate(
   siblings: SongIdentity[],
