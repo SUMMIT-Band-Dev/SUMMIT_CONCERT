@@ -4,6 +4,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ErrorState } from "@/components/layout/page-states";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { CardImageThumb } from "@/components/teams/card-image-thumb";
 import type { SaveResult } from "@/lib/api/types";
@@ -80,14 +81,13 @@ export function ConcertImageField({ label, imageUrl, alt, upload, onUploaded, pu
         <CardImageThumb url={previewUrl ?? imageUrl} alt={alt} className="size-28 shrink-0" iconClassName="size-6" />
         <div className="grid min-w-0 flex-1 gap-2">
           {!imageUrl && !previewUrl ? <p className="text-small text-muted-foreground">등록된 이미지 없음</p> : null}
-          <input
+          <Input
             ref={inputRef}
             id={inputId}
             type="file"
             accept={CARD_IMAGE_ACCEPT}
             disabled={mutation.isPending}
             onChange={handleSelect}
-            className="block w-full text-small"
           />
           <p className="text-caption text-muted-foreground">
             JPEG · PNG · WebP, 2MB 이하. 이미지 업로드는 텍스트 저장과 별개로 즉시 반영됩니다.
@@ -96,12 +96,13 @@ export function ConcertImageField({ label, imageUrl, alt, upload, onUploaded, pu
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
-              variant="outline"
+              variant={file && !checking ? "default" : "outline"}
               disabled={!file || checking || mutation.isPending}
               onClick={() => file && mutation.mutate(file)}
             >
               {mutation.isPending ? "업로드 중…" : "이미지 업로드"}
             </Button>
+            {!file ? <span className="self-center text-caption text-muted-foreground">먼저 파일을 선택해 주세요.</span> : null}
             {file ? (
               <Button type="button" variant="ghost" disabled={mutation.isPending} onClick={clearSelection}>
                 선택 취소

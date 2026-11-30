@@ -174,6 +174,13 @@
   html {
     @apply font-sans;
   }
+  /* Tailwind 4는 버튼 커서를 기본(화살표)으로 둔다. 눌러서 동작하는 요소는 클릭 커서를 보여 준다 */
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
   body {
     @apply bg-background text-foreground;
     font-size: var(--fs-body);

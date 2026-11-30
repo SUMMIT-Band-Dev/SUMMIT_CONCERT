@@ -107,7 +107,7 @@ export function TeamSetupPageClient() {
   return (
     <div className="grid gap-6">
       <PageHeader title="팀 세팅" description="공연 큐시트(.xlsx)를 올려 팀·곡·순서를 한 번에 반영합니다." />
-      <div className="grid gap-2">
+      <div className="grid gap-1.5">
         <Label htmlFor="cue-sheet-file">큐시트 파일</Label>
         <Input
           id="cue-sheet-file"
@@ -120,7 +120,15 @@ export function TeamSetupPageClient() {
             if (file) void loadFile(file);
           }}
         />
-        {fileName ? <p className="text-sm text-muted-foreground">{fileName}</p> : null}
+        <p className="text-caption text-muted-foreground">
+          {fileName ? (
+            <>
+              불러온 파일: <span className="font-medium text-foreground">{fileName}</span> · 다른 파일을 고르면 지금 편집한 내용은 사라집니다.
+            </>
+          ) : (
+            "위 버튼을 눌러 엑셀(.xlsx) 큐시트를 선택해 주세요."
+          )}
+        </p>
         {parsing ? <p role="status">큐시트를 읽는 중…</p> : null}
       </div>
       {fileError || parseErrors.length ? (
