@@ -17,8 +17,16 @@ export function formatTicketDateRange(start: string, end: string, showTime: stri
   return showTime.trim() ? `${dateLabel} / ${showTime.trim()}` : dateLabel;
 }
 
-export function formatBookingLineup(lineupOverride: string | null, autoLineup: readonly string[]): string {
-  return lineupOverride?.trim() ? lineupOverride : autoLineup.join(", ");
+/**
+ * 출연진 문구를 쉼표·줄바꿈 기준의 팀 이름 목록으로 나눈다.
+ * 둘 이상으로 나뉘지 않는 자유 형식 문구는 null을 돌려주고, 화면이 문단 그대로 보여 준다.
+ */
+export function splitLineupNames(text: string): string[] | null {
+  const names = text
+    .split(/[,\n]+/)
+    .map((name) => name.trim())
+    .filter(Boolean);
+  return names.length >= 2 ? names : null;
 }
 
 export function formatTimetableTabLabel(dayKey: string, dayLabel: string): string {
