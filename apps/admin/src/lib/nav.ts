@@ -16,6 +16,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/concert", label: "공연 기본 정보", group: "공연 콘텐츠" },
   { href: "/venue", label: "공연장 정보", group: "공연 콘텐츠" },
   { href: "/performance-days", label: "일차별 공연", group: "공연 콘텐츠" },
+  { href: "/history", label: "과거 무대 보기", group: "공연 콘텐츠" },
   { href: "/notice", label: "관람 유의사항", group: "공연 콘텐츠" },
 ];
 

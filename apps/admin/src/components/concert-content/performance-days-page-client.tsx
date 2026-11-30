@@ -10,7 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { deleteTimetableImage, listPerformanceDays, updatePerformanceDay, uploadTimetableImage } from "@/lib/api/concert-content";
+import { listPerformanceDays, updatePerformanceDay } from "@/lib/api/concert-content";
 import type { PerformanceDay } from "@/lib/api/types";
 import {
   performanceDaySchema,
@@ -20,7 +20,6 @@ import {
 } from "@/lib/concert-content/performance-day-schema";
 import { PUBLIC_PAGE_PATHS } from "@/lib/concert-content/public-page-url";
 import { queryKeys } from "@/lib/query-keys";
-import { ConcertImageField } from "./concert-image-field";
 import { SaveResultNotice } from "./save-result-notice";
 
 const FIELDS = {
@@ -125,15 +124,6 @@ function PerformanceDayCard({ day }: { day: PerformanceDay }) {
             {mutation.isPending ? "저장 중…" : "저장"}
           </Button>
         </form>
-        <ConcertImageField
-          label="타임 테이블"
-          imageUrl={day.timetableImageUrl}
-          alt={`${day.dayLabel} 타임 테이블`}
-          upload={(file) => uploadTimetableImage(day.dayKey, file)}
-          remove={() => deleteTimetableImage(day.dayKey)}
-          onUploaded={() => queryClient.invalidateQueries({ queryKey: queryKeys.performanceDays })}
-          publicPath={PUBLIC_PAGE_PATHS.performanceDays}
-        />
       </CardContent>
     </Card>
   );
@@ -143,7 +133,7 @@ export function PerformanceDaysPageClient() {
   const query = useQuery({ queryKey: queryKeys.performanceDays, queryFn: ({ signal }) => listPerformanceDays({ signal }) });
   return (
     <>
-      <PageHeader title="일차별 공연" description="일차별 일정·예매 링크·출연진과 타임 테이블을 관리합니다." />
+      <PageHeader title="일차별 공연" description="일차별 일정·예매 링크·출연진을 관리합니다." />
       {query.isPending ? (
         <LoadingState />
       ) : query.isError ? (

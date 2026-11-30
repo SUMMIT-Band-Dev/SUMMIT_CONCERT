@@ -6,6 +6,9 @@ export const queryKeys = {
   venue: ["venue"] as const,
   performanceDays: ["performance-days"] as const,
   ticket: ["ticket"] as const,
+  /** 과거 무대 보기(유튜브 재생목록) 목록과 한 재생목록의 영상 */
+  history: ["history"] as const,
+  historyPlaylist: (id: string) => ["history", id] as const,
   infoSections: (category: "ticket" | "notice") => ["info-sections", category] as const,
   /** 팀별 곡 목록. 팀을 바꿔 가며 보므로 teamId까지 키에 넣는다 */
   teamSongs: (teamId: string) => ["teams", teamId, "songs"] as const,
