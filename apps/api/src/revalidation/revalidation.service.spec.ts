@@ -30,6 +30,7 @@ describe('재검증 태그와 필수 설정', () => {
       'ticket',
       'info-sections',
       'lineup',
+      'history',
     ]);
   });
 

@@ -59,6 +59,7 @@ src/
 | 팀 세팅 | `POST /team-setup/preview`, `POST /team-setup/apply` | 일괄 반영 미리보기, 삭제 대상 대조 후 반영 |
 | 앨범 커버 | `GET /songs/:id/album-cover/candidates`, `PUT /songs/:id/album-cover` | iTunes 후보 검색, 선택 저장 |
 | 유튜브 | `PUT·DELETE /songs/:id/youtube-url`, `POST /youtube/auto-link` | 영상 연결·해제, 미연결 곡 자동 연결(YouTube 검색, 한 번에 10곡까지) |
+| 과거 무대 | `GET·POST /history/playlists`, `GET·PATCH·DELETE /history/playlists/:id`, `POST /history/playlists/:id/refresh`, `PUT /history/playlists/order` | 유튜브 재생목록 등록(링크로 영상 목록을 읽어 저장), 제목·링크 수정, 다시 불러오기, 삭제, 순서 변경 |
 | 공연 | `GET·PUT /concert`, `PUT·DELETE /concert/images/:slot`, `PUT·DELETE /concert/poster-video` | 기본 정보, 메인 이미지(포스터만), 메인 동영상(MP4·WebM, 10MB 이하) 교체·삭제 |
 | 공연장 | `GET·PUT /venue`, `POST /venue/geocode` | 공연장 정보, 주소 좌표 검색 |
 | 일차별 공연 | `GET /performance-days`, `PUT /performance-days/:dayKey`, `PUT·DELETE /performance-days/:dayKey/timetable-image` | 일차 정보, 타임 테이블 이미지 |
