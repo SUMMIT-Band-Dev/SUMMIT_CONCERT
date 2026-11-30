@@ -33,6 +33,7 @@ function setup() {
     endDate: updatedAt,
     showTime: '18시',
     posterImageUrl: null,
+    posterVideoUrl: null,
     titleImageUrl: null,
     subtitleImageUrl: null,
     venue: { id: 1n, name: '공연장', address: '주소' },
@@ -108,20 +109,6 @@ const targets = [
     tag: 'concert',
   },
   {
-    model: 'concert',
-    value: 'title',
-    column: 'titleImageUrl',
-    prefix: 'concert/title',
-    tag: 'concert',
-  },
-  {
-    model: 'concert',
-    value: 'subtitle',
-    column: 'subtitleImageUrl',
-    prefix: 'concert/subtitle',
-    tag: 'concert',
-  },
-  {
     model: 'ticket',
     value: 'front',
     column: 'frontImageUrl',
@@ -157,7 +144,7 @@ function replace(
 }
 afterEach(() => vi.restoreAllMocks());
 
-describe('6개 이미지 대상 저장', () => {
+describe('4개 이미지 대상 저장', () => {
   it.each(targets)(
     '$prefix는 지정 컬럼·경로·태그와 응답을 쓴다',
     async (target) => {
@@ -387,4 +374,162 @@ describe('DB 실패 보상', () => {
       }
     },
   );
+});
+
+const mp4 = (() => {
+  const buffer = Buffer.concat([
+    Buffer.from([0x00, 0x00, 0x00, 0x18]),
+    Buffer.from('ftypisom', 'ascii'),
+    Buffer.alloc(12),
+  ]);
+  return { buffer, size: buffer.length };
+})();
+
+describe('포스터 동영상 업로드', () => {
+  it('MP4를 올리면 posterVideoUrl만 갱신하고 긴 타임아웃으로 올린다', async () => {
+    const ctx = setup();
+    const result = await ctx.service.replacePosterVideo(mp4);
+    const path = ctx.storage.getPublicUrl.mock.calls[0][0];
+    expect(path).toMatch(/^concert\/poster-video\/[0-9a-f-]{36}\.mp4$/);
+    expect(ctx.storage.upload).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({
+        path,
+        contentType: 'video/mp4',
+        timeoutMs: 60_000,
+      }),
+    );
+    expect(ctx.prisma.concert.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 1n },
+      data: { posterVideoUrl: `https://storage.example/${path}` },
+      include: { venue: true },
+    });
+    expect(result.data).toMatchObject({
+      posterVideoUrl: `https://storage.example/${path}`,
+    });
+    expect(ctx.revalidate).toHaveBeenCalledExactlyOnceWith(['concert']);
+    expect(ctx.events).toEqual(['upload', 'update', 'revalidate']);
+  });
+
+  it('이미지·텍스트·빈 파일은 동영상으로 받지 않고 저장소를 호출하지 않는다', async () => {
+    for (const [file, message] of [
+      [undefined, '동영상 파일을 첨부해 주세요.'],
+      [{ buffer: Buffer.alloc(0), size: 0 }, '동영상 파일을 첨부해 주세요.'],
+      [png, 'MP4 또는 WebM 동영상만 업로드할 수 있습니다.'],
+      [
+        { buffer: Buffer.from('텍스트'), size: 9 },
+        'MP4 또는 WebM 동영상만 업로드할 수 있습니다.',
+      ],
+    ] as const) {
+      const ctx = setup();
+      await expect(ctx.service.replacePosterVideo(file)).rejects.toMatchObject({
+        status: 400,
+        message,
+      });
+      expect(ctx.storage.upload).not.toHaveBeenCalled();
+      expect(ctx.prisma.concert.update).not.toHaveBeenCalled();
+    }
+  });
+
+  it('DB 반영이 P2025로 실패하면 올린 객체를 지우고 404로 바꾼다', async () => {
+    const ctx = setup();
+    ctx.prisma.concert.update.mockRejectedValueOnce(
+      Object.assign(new Error('없음'), { code: 'P2025' }),
+    );
+    await expect(ctx.service.replacePosterVideo(mp4)).rejects.toMatchObject({
+      status: 404,
+      message: CONTENT_BASE_ROW_NOT_FOUND,
+    });
+    expect(ctx.storage.remove).toHaveBeenCalledTimes(1);
+    expect(ctx.revalidate).not.toHaveBeenCalled();
+  });
+});
+
+describe('이미지·동영상 삭제', () => {
+  it('포스터 이미지 삭제는 주소만 null로 비우고 저장소는 건드리지 않는다', async () => {
+    const ctx = setup();
+    const result = await ctx.service.removeConcertImage('poster');
+    expect(ctx.prisma.concert.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 1n },
+      data: { posterImageUrl: null },
+      include: { venue: true },
+    });
+    expect(result).toMatchObject({
+      data: { posterImageUrl: null },
+      revalidated: true,
+    });
+    expect(ctx.revalidate).toHaveBeenCalledExactlyOnceWith(['concert']);
+    expect(ctx.storage.upload).not.toHaveBeenCalled();
+    expect(ctx.storage.remove).not.toHaveBeenCalled();
+  });
+
+  it('포스터 동영상 삭제는 posterVideoUrl만 비운다', async () => {
+    const ctx = setup();
+    await ctx.service.removePosterVideo();
+    expect(ctx.prisma.concert.update).toHaveBeenCalledExactlyOnceWith({
+      where: { id: 1n },
+      data: { posterVideoUrl: null },
+      include: { venue: true },
+    });
+    expect(ctx.revalidate).toHaveBeenCalledExactlyOnceWith(['concert']);
+  });
+
+  it('시간표 이미지 삭제는 일차 행만 비우고 팀 목록을 함께 돌려준다', async () => {
+    const ctx = setup();
+    const result = await ctx.service.removeTimetable('day1');
+    expect(ctx.prisma.performanceDay.update).toHaveBeenCalledExactlyOnceWith({
+      where: { dayKey: 'day1' },
+      data: { timetableImageUrl: null },
+    });
+    expect(result.data).toMatchObject({
+      timetableImageUrl: null,
+      autoLineup: ['첫째', '둘째', '마지막'],
+    });
+    expect(ctx.revalidate).toHaveBeenCalledExactlyOnceWith([
+      'performance-days',
+    ]);
+  });
+
+  it('지원하지 않는 위치·일차는 DB 전에 거부한다', async () => {
+    const ctx = setup();
+    for (const slot of ['title', 'subtitle', '__proto__', '../poster'])
+      await expect(ctx.service.removeConcertImage(slot)).rejects.toMatchObject({
+        status: 400,
+      });
+    for (const dayKey of ['invalid', '../day1'])
+      await expect(ctx.service.removeTimetable(dayKey)).rejects.toMatchObject({
+        status: 404,
+        message: PERFORMANCE_DAY_NOT_FOUND,
+      });
+    expect(ctx.prisma.concert.update).not.toHaveBeenCalled();
+    expect(ctx.prisma.performanceDay.update).not.toHaveBeenCalled();
+    expect(ctx.revalidate).not.toHaveBeenCalled();
+  });
+
+  it('삭제 대상 행이 없으면(P2025) 404이고 재검증하지 않는다', async () => {
+    const ctx = setup();
+    ctx.prisma.concert.update.mockRejectedValue(
+      Object.assign(new Error('없음'), { code: 'P2025' }),
+    );
+    await expect(ctx.service.removePosterVideo()).rejects.toMatchObject({
+      status: 404,
+      message: CONTENT_BASE_ROW_NOT_FOUND,
+    });
+    ctx.prisma.performanceDay.update.mockRejectedValue(
+      Object.assign(new Error('없음'), { code: 'P2025' }),
+    );
+    await expect(ctx.service.removeTimetable('day1')).rejects.toMatchObject({
+      status: 404,
+      message: PERFORMANCE_DAY_NOT_FOUND,
+    });
+    expect(ctx.revalidate).not.toHaveBeenCalled();
+  });
+
+  it('DB의 다른 오류는 그대로 올리고 재검증하지 않는다', async () => {
+    const ctx = setup();
+    ctx.prisma.concert.update.mockRejectedValue(new Error('연결 끊김'));
+    await expect(ctx.service.removeConcertImage('poster')).rejects.toThrow(
+      '연결 끊김',
+    );
+    expect(ctx.revalidate).not.toHaveBeenCalled();
+  });
 });

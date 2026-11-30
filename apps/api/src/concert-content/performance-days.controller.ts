@@ -1,6 +1,7 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
   Param,
   Put,
@@ -40,5 +41,10 @@ export class PerformanceDaysController {
     @UploadedFile() file: UploadedImageFile | undefined,
   ) {
     return this.images.replaceTimetable(dayKey, file);
+  }
+
+  @Delete(':dayKey/timetable-image')
+  removeImage(@Param('dayKey') dayKey: string) {
+    return this.images.removeTimetable(dayKey);
   }
 }

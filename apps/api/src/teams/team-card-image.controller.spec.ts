@@ -22,7 +22,10 @@ describe('TeamCardImageController — 전역 Guard 회귀', () => {
 
   it('upload 핸들러에 @Public()이 붙어 있지 않다', () => {
     expect(
-      Reflect.getMetadata(IS_PUBLIC_KEY, TeamCardImageController.prototype.upload),
+      Reflect.getMetadata(
+        IS_PUBLIC_KEY,
+        TeamCardImageController.prototype.upload,
+      ),
     ).toBeUndefined();
   });
 });
@@ -33,10 +36,16 @@ describe('TeamCardImageController — 라우트 선언', () => {
       'teams',
     );
     expect(
-      Reflect.getMetadata(PATH_METADATA, TeamCardImageController.prototype.upload),
+      Reflect.getMetadata(
+        PATH_METADATA,
+        TeamCardImageController.prototype.upload,
+      ),
     ).toBe(':id/card-image');
     expect(
-      Reflect.getMetadata(METHOD_METADATA, TeamCardImageController.prototype.upload),
+      Reflect.getMetadata(
+        METHOD_METADATA,
+        TeamCardImageController.prototype.upload,
+      ),
     ).toBe(RequestMethod.PUT);
   });
 
@@ -75,5 +84,27 @@ describe('TeamCardImageController — 서비스 위임', () => {
     await controller.upload(21n, undefined);
 
     expect(replace).toHaveBeenCalledWith(21n, undefined);
+  });
+});
+
+describe('TeamCardImageController — 삭제', () => {
+  it('DELETE /teams/:id/card-image 이고 인증을 요구하며 파서 인터셉터가 없다', () => {
+    const handler = TeamCardImageController.prototype.remove;
+    expect(Reflect.getMetadata(METHOD_METADATA, handler)).toBe(
+      RequestMethod.DELETE,
+    );
+    expect(Reflect.getMetadata(PATH_METADATA, handler)).toBe(':id/card-image');
+    expect(Reflect.getMetadata(IS_PUBLIC_KEY, handler)).toBeUndefined();
+    expect(Reflect.getMetadata(INTERCEPTORS_METADATA, handler)).toBeUndefined();
+  });
+
+  it('파싱한 id를 서비스 삭제에 그대로 넘긴다', async () => {
+    const remove = vi.fn().mockResolvedValue({ id: '21' });
+    const controller = new TeamCardImageController({
+      remove,
+    } as unknown as TeamCardImageService);
+
+    await expect(controller.remove(21n)).resolves.toEqual({ id: '21' });
+    expect(remove).toHaveBeenCalledExactlyOnceWith(21n);
   });
 });
