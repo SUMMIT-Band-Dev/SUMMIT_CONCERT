@@ -3,8 +3,7 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { ErrorState } from "@/components/layout/page-states";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { ImageUploadControls } from "@/components/common/image-upload-controls";
 import { Label } from "@/components/ui/label";
 import { CardImageThumb } from "@/components/teams/card-image-thumb";
 import type { SaveResult } from "@/lib/api/types";
@@ -78,37 +77,21 @@ export function ConcertImageField({ label, imageUrl, alt, upload, onUploaded, pu
     <div className="grid gap-3 rounded-lg border p-4">
       <Label htmlFor={inputId}>{label}</Label>
       <div className="flex flex-wrap items-start gap-3">
-        <CardImageThumb url={previewUrl ?? imageUrl} alt={alt} className="size-28 shrink-0" iconClassName="size-6" />
-        <div className="grid min-w-0 flex-1 gap-2">
+        <CardImageThumb url={previewUrl ?? imageUrl} alt={alt} fit="contain" className="size-36 shrink-0" iconClassName="size-6" />
+        <div className="grid min-w-0 flex-1 content-start gap-2">
           {!imageUrl && !previewUrl ? <p className="text-small text-muted-foreground">등록된 이미지 없음</p> : null}
-          <Input
-            ref={inputRef}
-            id={inputId}
-            type="file"
+          <ImageUploadControls
+            inputId={inputId}
+            inputRef={inputRef}
             accept={CARD_IMAGE_ACCEPT}
-            disabled={mutation.isPending}
-            onChange={handleSelect}
+            file={file}
+            checking={checking}
+            uploading={mutation.isPending}
+            idleHint="JPEG · PNG · WebP, 2MB 이하. 업로드하면 텍스트 저장과 별개로 즉시 반영됩니다."
+            onSelect={handleSelect}
+            onUpload={() => file && mutation.mutate(file)}
+            onCancel={clearSelection}
           />
-          <p className="text-caption text-muted-foreground">
-            JPEG · PNG · WebP, 2MB 이하. 이미지 업로드는 텍스트 저장과 별개로 즉시 반영됩니다.
-          </p>
-          {file ? <p className="break-all text-small">선택함: {file.name}</p> : null}
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              variant={file && !checking ? "default" : "outline"}
-              disabled={!file || checking || mutation.isPending}
-              onClick={() => file && mutation.mutate(file)}
-            >
-              {mutation.isPending ? "업로드 중…" : "이미지 업로드"}
-            </Button>
-            {!file ? <span className="self-center text-caption text-muted-foreground">먼저 파일을 선택해 주세요.</span> : null}
-            {file ? (
-              <Button type="button" variant="ghost" disabled={mutation.isPending} onClick={clearSelection}>
-                선택 취소
-              </Button>
-            ) : null}
-          </div>
         </div>
       </div>
       {localError ? (
