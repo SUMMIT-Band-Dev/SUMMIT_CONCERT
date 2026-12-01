@@ -1,15 +1,17 @@
 /**
  * 카드뉴스 이미지 업로드 상한 (PRD F007).
  *
- * 기존 실데이터 15개의 최댓값이 95.8KB(819×1024 JPEG)이므로 약 11배의 여유다.
+ * 기존 실데이터 15개의 최댓값이 95.8KB(819×1024 JPEG)이다. 처음엔 1MB였고, 큰 원본을
+ * 줄이지 않고 올리려는 요청으로 5MB로 넓혔다(버킷 상한 10MB 안쪽).
  * 더 느슨하게 잡지 않는 이유는 공개 프론트 3곳이 전부 `next/image`의 `unoptimized`로
  * **원본을 그대로 내려보내기** 때문이다 — 이 상한이 곧 방문자가 받는 바이트 수가 된다.
+ * 그래서 가급적 작게(500KB 안팎) 올리도록 어드민 안내 문구에 병기한다.
  *
  * 플랫폼 기본값에 기대지 않고 앱에서 명시한다. express의 json/urlencoded 기본 100KB는
  * `multipart/form-data`에 적용되지 않고, multer의 기본 `fileSize`는 `Infinity`라
  * 지정하지 않으면 상한이 사실상 없다.
  */
-export const CARD_IMAGE_MAX_BYTES = 1024 * 1024;
+export const CARD_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 /** 업로드 필드명. 이 이름이 아니면 multer가 `LIMIT_UNEXPECTED_FILE`로 거부한다. */
 export const CARD_IMAGE_FIELD_NAME = 'file';
@@ -31,10 +33,10 @@ export const CARD_IMAGE_CACHE_CONTROL_SECONDS = 31_536_000;
 /**
  * Storage 요청 타임아웃.
  *
- * 1MB 업로드에 10초면 충분히 넉넉하다. 무한 대기를 두지 않는 이유는 저장소가 응답하지
- * 않을 때 요청 핸들러가 영원히 살아 있게 되기 때문이다.
+ * 5MB 업로드를 느린 회선에서도 받도록 20초로 둔다. 무한 대기를 두지 않는 이유는 저장소가
+ * 응답하지 않을 때 요청 핸들러가 영원히 살아 있게 되기 때문이다.
  */
-export const STORAGE_TIMEOUT_MS = 10_000;
+export const STORAGE_TIMEOUT_MS = 20_000;
 
 /** 버킷 이름 기본값. `SUPABASE_STORAGE_BUCKET`으로 덮어쓸 수 있다. */
 export const DEFAULT_STORAGE_BUCKET = 'team-cards';
@@ -42,7 +44,7 @@ export const DEFAULT_STORAGE_BUCKET = 'team-cards';
 export const CARD_IMAGE_REQUIRED_MESSAGE = '이미지 파일을 첨부해 주세요.';
 export const CARD_IMAGE_UNSUPPORTED_MESSAGE =
   'JPEG, PNG, WebP 이미지만 업로드할 수 있습니다.';
-export const CARD_IMAGE_TOO_LARGE_MESSAGE = '이미지 크기는 1MB를 넘을 수 없습니다.';
+export const CARD_IMAGE_TOO_LARGE_MESSAGE = '이미지 크기는 5MB를 넘을 수 없습니다.';
 export const CARD_IMAGE_FIELD_MESSAGE = `파일은 '${CARD_IMAGE_FIELD_NAME}' 필드로 보내 주세요.`;
 export const CARD_IMAGE_SINGLE_FILE_MESSAGE =
   '파일은 하나만, 다른 항목 없이 보내 주세요.';

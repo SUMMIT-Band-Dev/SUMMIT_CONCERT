@@ -1,12 +1,12 @@
 // 카드뉴스 이미지 업로드의 클라이언트 측 규칙.
 //
 // 서버(apps/api/src/storage/storage.constants.ts, image-type.ts)와 **같은 규칙, 같은 문구**다.
-// 여기서 먼저 막는 이유는 1MB 파일을 올렸다가 413을 받는 왕복을 없애기 위해서다.
+// 여기서 먼저 막는 이유는 5MB 넘는 파일을 올렸다가 413을 받는 왕복을 없애기 위해서다.
 // 서버 규칙이 바뀌면 이 파일도 함께 바꾼다 — 어긋나면 "화면은 통과시켰는데 서버가 거부"가 된다.
 //
 // ⚠️ 이 검사는 편의이지 보안 경계가 아니다. 실제 판별은 서버가 매직바이트로 다시 한다.
 
-export const CARD_IMAGE_MAX_BYTES = 1024 * 1024;
+export const CARD_IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
 /** input[type=file]의 accept. 편의용 필터일 뿐이고 실제 판별은 매직바이트가 한다 */
 export const CARD_IMAGE_ACCEPT = "image/jpeg,image/png,image/webp";
@@ -14,7 +14,7 @@ export const CARD_IMAGE_ACCEPT = "image/jpeg,image/png,image/webp";
 export const CARD_IMAGE_MESSAGES = {
   required: "이미지 파일을 첨부해 주세요.",
   unsupported: "JPEG, PNG, WebP 이미지만 업로드할 수 있습니다.",
-  tooLarge: "이미지 크기는 1MB를 넘을 수 없습니다.",
+  tooLarge: "이미지 크기는 5MB를 넘을 수 없습니다.",
   unreadable: "파일을 읽지 못했습니다. 다른 파일로 다시 시도해 주세요.",
 } as const;
 

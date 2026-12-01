@@ -15,9 +15,9 @@ import { CardImageThumb } from "./card-image-thumb";
 
 /**
  * 업로드 요청 타임아웃. 기본 15초보다 길게 잡는다 —
- * 1MB 전송 + 서버의 저장소 왕복(최대 10초)이 겹치면 기본값으로는 느린 회선에서 잘린다.
+ * 5MB 전송 + 서버의 저장소 왕복(최대 20초)이 겹치면 기본값으로는 느린 회선에서 잘린다.
  */
-const UPLOAD_TIMEOUT_MS = 30_000;
+const UPLOAD_TIMEOUT_MS = 45_000;
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes}B`;
@@ -137,7 +137,7 @@ export function TeamCardImageField({ team }: { team: Team }) {
             removing={removal.isPending}
             idleHint={
               <>
-                JPEG · PNG · WebP, 1MB 이하. 업로드는 아래 저장과 별개로 <strong className="font-medium">즉시 반영</strong>됩니다.
+                JPEG · PNG · WebP, 5MB 이하 (사이트 로딩 속도를 위해 500KB 안팎 권장). 업로드는 아래 저장과 별개로 <strong className="font-medium">즉시 반영</strong>됩니다.
               </>
             }
             onSelect={handleSelect}
