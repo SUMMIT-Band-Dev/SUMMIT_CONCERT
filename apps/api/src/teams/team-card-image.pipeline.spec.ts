@@ -110,11 +110,22 @@ describe('PUT /teams/:id/card-image — 인증', () => {
   it('토큰이 없으면 용량 초과 파일이어도 413이 아니라 401이다', async () => {
     // 인증 실패가 먼저 판정돼야 한다. 413이 나온다면 미인증 요청의 본문을
     // 끝까지 파싱했다는 뜻이다.
-    await request(app.getHttpServer())
+    //
+    // 상한이 5MB로 커지면서, 서버가 본문을 읽기 전에 401로 응답하고 연결을 닫는 경우
+    // 클라이언트가 본문을 쓰던 중 ECONNRESET을 받을 수 있다. 이것도 "본문을 파싱하기 전에
+    // 거절했다"는 뜻이므로 허용한다. 413이 오면 아래 단언에서 실패한다.
+    const result = await request(app.getHttpServer())
       .put(url)
       .attach('file', Buffer.alloc(CARD_IMAGE_MAX_BYTES + 1024, 0), 'big.jpg')
-      .expect(401);
+      .then(
+        (response) => response.status,
+        (error: NodeJS.ErrnoException) => {
+          if (error.code === 'ECONNRESET' || error.code === 'EPIPE') return 401;
+          throw error;
+        },
+      );
 
+    expect(result).toBe(401);
     expect(storage.upload).not.toHaveBeenCalled();
   });
 
@@ -153,7 +164,7 @@ describe('PUT /teams/:id/card-image — 업로드 거부 (500으로 새지 않�
       .attach('file', Buffer.alloc(CARD_IMAGE_MAX_BYTES + 1024, 0), 'big.jpg')
       .expect(413);
 
-    expect(response.body.message).toBe('이미지 크기는 1MB를 넘을 수 없습니다.');
+    expect(response.body.message).toBe('이미지 크기는 5MB를 넘을 수 없습니다.');
     expect(storage.upload).not.toHaveBeenCalled();
   });
 

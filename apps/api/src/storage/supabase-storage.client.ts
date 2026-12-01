@@ -90,7 +90,7 @@ export class SupabaseStorageClient implements StorageClient {
         },
         // `Buffer`를 그대로 넘기면 타입이 `BodyInit`에 맞지 않는다 — `Buffer`의 백킹
         // 버퍼가 `SharedArrayBuffer`일 수도 있다고 보기 때문이다. 캐스팅으로 눌러두는
-        // 대신 한 번 복사해서 타입을 정직하게 맞춘다 (상한이 1MB라 비용은 무시할 수준).
+        // 대신 한 번 복사해서 타입을 정직하게 맞춘다 (상한이 5MB라 비용은 크지 않다).
         body: new Uint8Array(body),
       },
       '이미지 업로드',
