@@ -72,7 +72,7 @@ describe("checkCardImageFile", () => {
     });
   });
 
-  it("1MB를 넘으면 형식을 보기 전에 크기로 막는다 (서버도 multer가 먼저 막는다)", async () => {
+  it("5MB를 넘으면 형식을 보기 전에 크기로 막는다 (서버도 multer가 먼저 막는다)", async () => {
     const tooLarge = fileOf(PNG, "big.png", CARD_IMAGE_MAX_BYTES + 1);
     await expect(checkCardImageFile(tooLarge)).resolves.toEqual({
       format: null,
@@ -80,7 +80,7 @@ describe("checkCardImageFile", () => {
     });
   });
 
-  it("정확히 1MB는 통과한다 (상한은 초과부터 거부)", async () => {
+  it("정확히 5MB는 통과한다 (상한은 초과부터 거부)", async () => {
     const exact = fileOf(PNG, "exact.png", CARD_IMAGE_MAX_BYTES);
     await expect(checkCardImageFile(exact)).resolves.toMatchObject({ format: "png", error: null });
   });
